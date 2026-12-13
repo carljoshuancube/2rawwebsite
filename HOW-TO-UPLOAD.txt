@@ -1,0 +1,33 @@
+2RAW ONLINE RADIO - UPLOADING TO NAMECHEAP
+
+1. Log in to Namecheap and open cPanel for www.2raw.live.
+2. Open File Manager and go into the public_html folder.
+3. Click Upload and upload 2raw-website.zip.
+4. Right-click the zip file and choose Extract, extracting into public_html.
+5. Check that index.html sits directly inside public_html, next to the
+   audio, img and video folders (not inside an extra folder).
+   If it ended up inside a subfolder, move everything up into public_html.
+6. Delete the zip file from public_html, then visit https://www.2raw.live
+
+Folders:
+  index.html   the whole website (pages, styles and code)
+  manifest.webmanifest, sw.js   make the site installable as a phone app
+               (keep them next to index.html; the site must be on https://)
+  audio/       radio jingle and news voice-overs
+  img/         logo, slideshow, podcast covers, news photos, sponsor logo
+  video/       intro loader video
+
+Works on Namecheap as uploaded: radio, news and voice-overs, podcasts,
+Note Invaders (best score saved on each device), share images, WhatsApp
+sharing and subscription requests to +263774280811.
+
+Also works on Namecheap: the "Get the 2Raw app" install prompt (Android and
+iPhone), the home-screen icon, and asking visitors to turn on notifications.
+
+Needs a database and login before it works on Namecheap: the admin back end,
+messages to users and their notifications,
+subscribers and loyalty points, member codes, edited articles and podcasts,
+and the all-player leaderboard. These keep working on the Claude version.
+
+Before public launch: swap STREAM_URL near the top of the code in index.html
+for the real live stream link (it currently plays the demo jingle).
