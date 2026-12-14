@@ -126,6 +126,7 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
     <nav class="tabs" id="tabs" aria-label="Sections">
       <button data-t="articles" aria-current="page">Articles</button>
       <button data-t="podcasts">Podcasts</button>
+      <button data-t="listeners">Listeners</button>
       <button data-t="members">Subscribers &amp; points</button>
       <button data-t="messages">Messages</button>
       <button data-t="requests">Requests<i id="reqN"></i></button>
@@ -199,11 +200,12 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
   $('out').onclick = async () => { await SB.signOut(); location.reload(); };
 
   // ---------- data ----------
-  const D = { art: {}, pod: {}, plans: null, members: [], messages: [], requests: [] };
+  const D = { art: {}, pod: {}, plans: null, members: [], messages: [], requests: [], listeners: [] };
   const toMap = rows => Object.fromEntries((rows || []).map(r => [r.key, r.data || {}]));
   async function loadAll(){
     st('Loading…');
     try {
+      SB.rpc('admin_listeners').then(l => { D.listeners = l || []; if (tab === 'listeners') render(); }).catch(() => { D.listenersErr = true; if (tab === 'listeners') render(); });
       const [a, p, s, m, g, r] = await Promise.all([
         SB.select('articles', 'select=key,data'), SB.select('podcasts', 'select=key,data'), SB.select('settings', 'select=key,data&key=eq.tiers'),
         SB.select('members', 'select=*&order=name'), SB.select('messages', 'select=*&order=created_at.desc&limit=200'), SB.select('requests', 'select=*&order=created_at.desc')]);
@@ -249,6 +251,11 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
     } else if (tab === 'podcasts'){
       const it = podcasts().filter(p => hit(p.t + ' ' + p.c));
       h = head('Search podcasts', '+ New') + it.map(p => `<button class="row" data-k="${esc(p.key)}" aria-current="${sel === p.key}"><img src="${esc(imgSrc(p.img))}" alt=""><div><b>${esc(p.t)}</b><span>${esc(p.c)} · ${+p.m || 0} min${p.audio ? ' · 🎧' : ''}${p.hidden ? '<em class="tg off">Hidden</em>' : ''}${p.edited ? '<em class="tg">Edited</em>' : ''}</span></div></button>`).join('');
+    } else if (tab === 'listeners'){
+      const it = D.listeners.filter(l => hit([l.name, l.email, l.city, l.card_no].join(' ')));
+      h = head('Search listeners', '') + `<p class="sum">${D.listeners.length} registered listener${D.listeners.length === 1 ? '' : 's'} · ${D.listeners.reduce((a, l) => a + (+l.balance || 0), 0).toLocaleString()} points held</p>` +
+        (it.length ? it.map(l => `<button class="row" data-k="${esc(l.id)}" aria-current="${sel === l.id}"><span class="av" style="background:${TIER_BG[tierOf(+l.lifetime).c]}">${esc(initials(l.name))}</span><div><b>${esc(l.name)}</b><span>${esc(tierOf(+l.lifetime).n)} · ${(+l.balance).toLocaleString()} pts · ${esc(mins(l.listen_seconds))} listened</span></div></button>`).join('')
+          : `<p class="empty">${D.listenersErr ? 'Run the listener accounts setup SQL in Supabase to see listeners here.' : D.listeners.length ? 'No listeners match.' : 'No listeners yet. They appear here when people create accounts on the website.'}</p>`);
     } else if (tab === 'members'){
       const it = D.members.filter(m => hit([m.name, m.phone, m.email, m.code, m.plan, m.city].join(' ')));
       h = head('Search subscribers', '+ Add') + `<p class="sum">${D.members.length} subscriber${D.members.length === 1 ? '' : 's'} · ${D.members.reduce((a, m) => a + (+m.points || 0), 0).toLocaleString()} points issued</p>` +
@@ -282,8 +289,8 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
 
   function renderEd(){
     const E = $('ed');
-    if (sel == null){ E.innerHTML = `<p class="empty">${{ articles:'Pick an article to edit, or tap + New. Changes go live on the website as soon as you save.', podcasts:'Pick a podcast to edit, or tap + New. You can upload a cover and the episode audio (MP3, up to 50 MB).', members:'Pick a subscriber to change their plan or loyalty points, or tap + Add.', messages:'Pick a message to see or delete it, or tap + New to send one.', requests:'Pick a request to add that person as a subscriber.', plans:'Pick a plan to change its name, prices and benefits.' }[tab]}</p>`; return; }
-    ({ articles: edArticle, podcasts: edPodcast, members: edMember, messages: edMessage, requests: edRequest, plans: edPlan })[tab](E);
+    if (sel == null){ E.innerHTML = `<p class="empty">${{ articles:'Pick an article to edit, or tap + New. Changes go live on the website as soon as you save.', podcasts:'Pick a podcast to edit, or tap + New. You can upload a cover and the episode audio (MP3, up to 50 MB).', members:'Pick a subscriber to change their plan or loyalty points, or tap + Add.', listeners:'Pick a listener to see their points, tier and listening, or to add or remove points.', messages:'Pick a message to see or delete it, or tap + New to send one.', requests:'Pick a request to add that person as a subscriber.', plans:'Pick a plan to change its name, prices and benefits.' }[tab]}</p>`; return; }
+    ({ articles: edArticle, podcasts: edPodcast, listeners: edListener, members: edMember, messages: edMessage, requests: edRequest, plans: edPlan })[tab](E);
   }
 
   // ---------- uploads ----------
@@ -381,6 +388,32 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
     });
     $('eUndo')?.addEventListener('click', async () => { if (await run(() => SB.remove('podcasts', 'key=eq.' + encodeURIComponent(p.key)), 'Edits undone.')){ delete D.pod[p.key]; render(); } });
     $('eDel')?.addEventListener('click', async ev => { if (!confirmTap(ev.target)) return; if (await run(() => SB.remove('podcasts', 'key=eq.' + encodeURIComponent(p.key)), 'Podcast deleted.')){ delete D.pod[p.key]; sel = null; $('app').classList.remove('editing'); render(); } });
+  }
+
+  // ---------- listeners (website accounts) ----------
+  const TIERS = [{n:'Bronze',at:0,c:'bronze'},{n:'Silver',at:1000,c:'silver'},{n:'Gold',at:5000,c:'gold'},{n:'Platinum',at:15000,c:'platinum'},{n:'Raw Legend',at:40000,c:'legend'}];
+  const TIER_BG = { bronze:'linear-gradient(135deg,#f0b27a,#a8642c)', silver:'linear-gradient(135deg,#f4f7fa,#9aa6b2)', gold:'linear-gradient(135deg,#f7d58c,#c8922f)', platinum:'linear-gradient(135deg,#fff,#a9dcf5)', legend:'linear-gradient(135deg,#ff5a5a,#e8b75a)' };
+  const tierOf = v => { let c = TIERS[0]; TIERS.forEach(t => { if (v >= t.at) c = t; }); return c; };
+  const mins = s => { s = +s || 0; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + ' h ' + m + ' min' : m + ' min'; };
+  function edListener(E){
+    const l = D.listeners.find(x => x.id === sel); if (!l){ sel = null; renderEd(); return; }
+    const t = tierOf(+l.lifetime), nx = TIERS[TIERS.indexOf(t) + 1];
+    E.innerHTML = `<form class="f" id="ef">${back}<h2>${esc(l.name)}</h2>
+      <p class="hint" style="margin:0">${esc(l.email)} · card ${esc(l.card_no)}${l.city ? ' · ' + esc(l.city) : ''} · joined ${esc(new Date(l.created_at).toLocaleDateString())}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span style="font-weight:800;color:#120204;border-radius:999px;padding:6px 12px;background:${TIER_BG[t.c]}">${esc(t.n)}</span>
+        <span>${(+l.balance).toLocaleString()} points now · ${(+l.lifetime).toLocaleString()} lifetime${nx ? ' · ' + (nx.at - l.lifetime).toLocaleString() + ' to ' + nx.n : ''}</span></div>
+      <p style="margin:0;line-height:1.8">Listening: ${esc(mins(l.listen_seconds))} over ${+l.plays} plays<br>Note Invaders best: ${(+l.best).toLocaleString()}<br>Subscriber link: ${esc(l.member_code || 'none')}<br>Last active: ${l.last_active ? esc(new Date(l.last_active).toLocaleString()) : '—'}</p>
+      <div><span style="font-size:13px;color:var(--mute);font-weight:600">Add or remove points</span>
+        <div class="pts" id="pts"><input type="number" id="lD" value="0" aria-label="Points to add or remove" inputmode="numeric">
+        ${[-100, 50, 100, 250, 500].map(d => `<button type="button" class="btn g" data-d="${d}">${d > 0 ? '+' : ''}${d}</button>`).join('')}</div></div>
+      ${field('Reason (the listener sees this)', 'lN', '', 'maxlength="160" placeholder="e.g. Summer Jam attendance"')}
+      <div class="acts"><button class="btn">Apply points</button></div></form>`;
+    $('pts').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) $('lD').value = (+$('lD').value || 0) + +b.dataset.d; });
+    $('ef').addEventListener('submit', async e => { e.preventDefault();
+      const d = Math.round(+$('lD').value || 0); if (!d){ st('Enter how many points to add or remove.', true); return; }
+      if (await run(() => SB.rpc('admin_adjust_points', { p_user: l.id, p_delta: d, p_note: $('lN').value.trim() || null }), `${d > 0 ? 'Added' : 'Removed'} ${Math.abs(d).toLocaleString()} points.`)){
+        l.balance = +l.balance + d; if (d > 0) l.lifetime = +l.lifetime + d; render(); }
+    });
   }
 
   // ---------- subscribers & points ----------

@@ -259,16 +259,34 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
 <div class="scrim" id="scrim"></div>
 <section class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="pName" aria-hidden="true">
   <div class="dhead" id="dhead"><span class="grab"></span><span class="av" id="av">TM</span>
-    <div class="who"><b id="pName">Tariro Moyo</b><span>Listener since 2026 · Harare</span></div>
+    <div class="who"><b id="pName">Tariro Moyo</b><span id="pSince">Listener since 2026 · Harare</span></div>
     <button class="x" id="closeD" aria-label="Close">×</button></div>
   <div class="dbody">
-    <div class="card" aria-label="2Raw loyalty card">
+    <div class="acct" id="acctOut" hidden>
+      <div><b>Earn points for listening</b><span>Create a free account: 100 welcome points, then points for every play over a minute, game scores and your listening history.</span></div>
+      <div class="acts"><button class="abig" id="acctJoin">Create account</button><button class="aghost" id="acctLogin">Log in</button></div>
+    </div>
+    <div class="acctbar" id="acctIn" hidden><span>Logged in as <b id="acctWho"></b></span><button id="acctOutBtn">Log out</button></div>
+    <div class="pwbox" id="pwBox" hidden><form class="edit" id="pwForm"><input id="pwNew" type="password" minlength="8" autocomplete="new-password" placeholder="New password" aria-label="New password"><button>Save</button></form><small id="pwMsg"></small></div>
+    <div class="card" id="lcard" aria-label="2Raw loyalty card">
       <div class="crow"><img src="img/logo.jpg" alt=""><span class="tier" id="tier">Gold member</span></div>
       <div class="crow"><div class="cpts"><span id="pts">0</span><small>points</small></div></div>
       <div class="crow" style="align-items:flex-end"><div class="cname" id="cName">TARIRO MOYO</div><div class="cnum">2RW 0419 2207</div></div>
     </div>
     <div class="prog"><div style="display:flex;justify-content:space-between"><span id="nextT">Platinum</span><span id="toGo"></span></div><div class="bar"><i id="pBar" style="width:0"></i></div>
       <span id="ptsHow">Earn 1 point for every minute you listen live. Points grow while the radio plays.</span></div>
+    <details class="how"><summary>How points &amp; card tiers work</summary>
+      <ul>
+        <li><b>100 points</b> welcome bonus, then <b>5 points</b> for your first visit each day.</li>
+        <li>Every play heard for <b>over a minute</b> (radio, podcasts, news) earns <b>10 points</b>, plus 1 point for each extra minute, up to 60 a play.</li>
+        <li><b>+20</b> for finishing a podcast episode.</li>
+        <li>Raw Plus subscribers earn <b>2×</b> and Raw VIP <b>3×</b> on listening.</li>
+        <li>Note Invaders: 1 point per 100 score, <b>+25</b> for beating the mothership, <b>+20</b> for a new personal best.</li>
+        <li>Daily limits: 400 listening points (more on Plus and VIP) and 150 game points.</li>
+      </ul>
+      <div>Your card changes colour as your lifetime points grow:</div>
+      <div class="tchips"><span class="bronze">Bronze 0</span><span class="silver">Silver 1,000</span><span class="gold">Gold 5,000</span><span class="platinum">Platinum 15,000</span><span class="legend">Raw Legend 40,000</span></div>
+    </details>
     <div class="sec">Messages &amp; updates <small id="inboxNote"></small></div>
     <div class="inbox" id="inbox"></div>
     <div class="drow"><button id="notifOn" hidden>🔔 Turn on notifications</button><button id="instMenu" hidden>📲 Add 2Raw to home screen</button></div>
@@ -281,22 +299,32 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     <div class="plans" id="plans"></div>
     <button class="admbtn" id="admOpen" hidden>Open admin back end</button>
     <div class="sec">Streaming stats <small>This month</small></div>
-    <div class="stats">
+    <div class="stats acct-only" hidden>
+      <div class="st"><b id="stListen">0 min</b><span>Listened this month</span></div>
+      <div class="st"><b id="stPlays">0</b><span>Plays over 1 minute</span></div>
+      <div class="st"><b id="stDays">0</b><span>Active days (30)</span></div>
+      <div class="st"><b id="stToday">+0</b><span>Points today</span></div>
+    </div>
+    <div class="stats sample-only">
       <div class="st"><b>38 h</b><span>Listened</span></div>
       <div class="st"><b>12 days</b><span>Streak</span></div>
       <div class="st"><b>7</b><span>Shows followed</span></div>
       <div class="st"><b>Amapiano</b><span>Top genre</span></div>
     </div>
-    <div class="week" id="week" aria-label="Hours listened each day this week"></div>
+    <div class="week sample-only" id="week" aria-label="Hours listened each day this week"></div>
     <div class="sec">Favourites <small>Tap ♥ to unfollow</small></div>
     <div class="favs" id="favs"></div>
+    <div class="sec acct-only" hidden>Listening history <small>Your last 25 plays</small></div>
+    <ol class="hist acct-only" id="hist" hidden></ol>
+    <div class="sec acct-only" hidden>Points activity <small>Latest first</small></div>
+    <ol class="hist acct-only" id="ledg" hidden></ol>
     <div class="sec">Note Invaders <small id="lbNote">Ranking across all listeners</small></div>
     <div class="nig"><div class="st"><b id="niBest">0</b><span>Your top score</span></div><div class="st"><b id="niRank">—</b><span id="niOf">Your ranking</span></div></div>
     <ol class="lb" id="lb"></ol>
     <button class="niplay" id="niPlay">Play Note Invaders</button>
     <div class="sec">Name on your card</div>
     <form class="edit" id="nameForm"><input id="nameIn" maxlength="24" autocomplete="name" aria-label="Name on your card"><button>Save</button></form>
-    <p class="note">Sample listener profile: stats and favourites will come from real accounts at launch.</p>
+    <p class="note sample-only">Sample listener profile: stats and favourites will come from real accounts at launch.</p>
   </div>
 </section>
 
@@ -661,6 +689,58 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   <button id="instGo">Install</button><button class="x2" id="instX" aria-label="Not now">×</button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<style>
+.acct-only[hidden],.sample-only[hidden],.subf label[hidden],.acct[hidden],.acctbar[hidden],.pwbox[hidden]{display:none!important}
+.acct{display:grid;gap:12px;padding:16px;border-radius:18px;border:1px solid rgba(232,183,90,.45);background:linear-gradient(135deg,rgba(229,9,20,.18),rgba(232,183,90,.08))}
+.acct b{display:block;font-size:17px}.acct span{display:block;font-size:14px;color:#d9cfd0;margin-top:3px;line-height:1.45}
+.acct .acts{display:flex;gap:10px;flex-wrap:wrap}
+.abig,.aghost{flex:1;min-width:130px;min-height:46px;border-radius:14px;font:inherit;font-weight:800;cursor:pointer}
+.abig{border:0;color:#fff;background:linear-gradient(180deg,#ff3b3b,#b5050f)}.aghost{background:none;color:#fff;border:1px solid var(--line)}
+.acctbar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.acctbar b{color:#fff}.acctbar button{background:none;border:1px solid var(--line);color:#fff;border-radius:999px;min-height:36px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+.pwbox small{display:block;color:#ff8a8a;font-size:13px;margin-top:6px}
+.shs.err{color:#ff8a8a}
+.authl{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:8px}
+/* tier cards */
+.card.t-bronze{background:radial-gradient(120% 90% at 100% 0%,rgba(205,127,50,.7),transparent 55%),linear-gradient(135deg,#3a2112,#120904 70%);border-color:rgba(214,145,85,.6)}
+.card.t-silver{background:radial-gradient(120% 90% at 100% 0%,rgba(214,222,230,.55),transparent 55%),linear-gradient(135deg,#3b4148,#121417 70%);border-color:rgba(210,218,226,.6)}
+.card.t-gold{background:radial-gradient(120% 90% at 100% 0%,rgba(242,192,82,.75),transparent 55%),linear-gradient(135deg,#4a3410,#140d03 70%);border-color:rgba(242,196,96,.75);box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 30px rgba(232,183,90,.3)}
+.card.t-platinum{background:radial-gradient(120% 90% at 100% 0%,rgba(190,232,255,.65),transparent 55%),linear-gradient(135deg,#2f4452,#0b1218 70%);border-color:rgba(200,236,255,.75);box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 34px rgba(160,220,255,.3)}
+.card.t-legend{background:radial-gradient(120% 90% at 100% 0%,rgba(229,9,20,.8),transparent 50%),radial-gradient(90% 70% at 0% 100%,rgba(232,183,90,.45),transparent 60%),linear-gradient(135deg,#120204,#000 70%);border-color:rgba(255,80,80,.85);animation:legend 3s ease-in-out infinite}
+@keyframes legend{50%{box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 46px rgba(229,9,20,.7),0 0 16px rgba(232,183,90,.6)}}
+.card.t-bronze .tier{background:linear-gradient(135deg,#f0b27a,#a8642c)}.card.t-silver .tier{background:linear-gradient(135deg,#f4f7fa,#9aa6b2)}
+.card.t-platinum .tier{background:linear-gradient(135deg,#ffffff,#a9dcf5)}.card.t-legend .tier{background:linear-gradient(135deg,#ff5a5a,#e8b75a);color:#120204}
+@media(prefers-reduced-motion:reduce){.card.t-legend{animation:none}}
+.how{border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.03);font-size:14px;color:#d9cfd0}
+.how summary{cursor:pointer;font-weight:700;color:#fff;min-height:28px;display:flex;align-items:center}
+.how ul{margin:10px 0;padding-left:18px;display:grid;gap:6px;line-height:1.45}.how b{color:#fff}
+.tchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tchips span{font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px;color:#120204}
+.tchips .bronze{background:linear-gradient(135deg,#f0b27a,#a8642c)}.tchips .silver{background:linear-gradient(135deg,#f4f7fa,#9aa6b2)}.tchips .gold{background:linear-gradient(135deg,#f7d58c,#c8922f)}
+.tchips .platinum{background:linear-gradient(135deg,#fff,#a9dcf5)}.tchips .legend{background:linear-gradient(135deg,#ff5a5a,#e8b75a)}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+.hist li.empty{color:var(--mute);font-size:14px;display:block}
+.hist .hk{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(229,9,20,.15)}
+.hist div{flex:1;min-width:0}.hist b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hist small{font-size:12px;color:var(--mute)}
+.hist em{font-style:normal;font-weight:800;color:var(--gold);white-space:nowrap}.hist em.z{color:var(--mute);font-weight:600;font-size:12px}.hist em.neg{color:#ff8a8a}
+</style>
+<div class="shm" id="authm" role="dialog" aria-modal="true" aria-labelledby="auT" aria-hidden="true">
+  <div class="shc subc">
+    <h3 id="auT">Create your 2Raw account</h3>
+    <p class="subp" id="auP"></p>
+    <form class="subf" id="auF" novalidate>
+      <label id="auNameL">Your name<input id="auName" maxlength="40" autocomplete="name"></label>
+      <label>Email<input id="auEmail" type="email" maxlength="80" autocomplete="email" inputmode="email"></label>
+      <label id="auPwL">Password (at least 8 characters)<input id="auPw" type="password" minlength="8" autocomplete="new-password"></label>
+      <button class="subsend" id="auGo" style="border:0;cursor:pointer;font:inherit;font-weight:800;background:linear-gradient(180deg,#ff3b3b,#b5050f)">Create account</button>
+    </form>
+    <p class="shs" id="auMsg" role="status" aria-live="polite"></p>
+    <div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap"><button class="authl" id="auSwap"></button><button class="authl" id="auForgot" hidden>Forgot password</button></div>
+    <button class="subx" id="auX">Close</button>
+  </div>
+</div>
 <section class="adm" id="adm" role="dialog" aria-modal="true" aria-labelledby="admT" aria-hidden="true">
   <header class="admh">
     <b id="admT">2Raw back end</b>
@@ -731,8 +811,8 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   const store = { get(k,d){ try{ const v=localStorage.getItem('2raw-'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
                   set(k,v){ try{ localStorage.setItem('2raw-'+k, JSON.stringify(v)); }catch(e){} } };
   const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let points = store.get('points', 4820), name = store.get('name', 'Tariro Moyo'), member = null;
-  const tiers = [{n:'Silver',at:0},{n:'Gold',at:2500},{n:'Platinum',at:7500},{n:'Legend',at:15000}];
+  let points = store.get('points', 4820), name = store.get('name', 'Tariro Moyo'), member = null, acct = null;
+  const tiers = [{n:'Bronze',at:0,c:'bronze'},{n:'Silver',at:1000,c:'silver'},{n:'Gold',at:5000,c:'gold'},{n:'Platinum',at:15000,c:'platinum'},{n:'Raw Legend',at:40000,c:'legend'}];
   const favData = [
     {t:'Chase that Car', d:'Motoring & lifestyle', c:'#e50914'},
     {t:'Sunday Soul Session', d:'Sundays 18:00 · Neo-soul', c:'#9b1b30'},
@@ -748,25 +828,26 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   }
   $('favs').addEventListener('click', e => { const b = e.target.closest('.fbtn'); if (!b) return; liked[+b.dataset.i] = !liked[+b.dataset.i]; store.set('liked', liked); renderFavs(); });
   function renderPts(){
-    const pv = member ? member.points : points;
+    const pv = acct ? acct.balance : member ? member.points : points, tv = acct ? acct.lifetime : pv;
     $('pts').textContent = pv.toLocaleString();
     let cur = tiers[0], nxt = tiers[1];
-    tiers.forEach((t,i) => { if (pv >= t.at){ cur = t; nxt = tiers[i+1] || null; } });
-    $('tier').textContent = member ? member.plan + ' · ' + cur.n : cur.n + ' member';
-    if (nxt){ $('nextT').textContent = 'Next: ' + nxt.n; $('toGo').textContent = (nxt.at - pv).toLocaleString() + ' to go';
-      $('pBar').style.width = Math.round((pv - cur.at) / (nxt.at - cur.at) * 100) + '%'; }
+    tiers.forEach((t,i) => { if (tv >= t.at){ cur = t; nxt = tiers[i+1] || null; } });
+    $('lcard').className = 'card t-' + cur.c;
+    $('tier').textContent = acct ? cur.n + (acct.plan ? ' · ' + acct.plan : '') : member ? member.plan + ' · ' + cur.n : cur.n + ' member';
+    if (nxt){ $('nextT').textContent = 'Next: ' + nxt.n; $('toGo').textContent = (nxt.at - tv).toLocaleString() + ' to go';
+      $('pBar').style.width = Math.round((tv - cur.at) / (nxt.at - cur.at) * 100) + '%'; }
     else { $('nextT').textContent = 'Top tier reached'; $('toGo').textContent = ''; $('pBar').style.width = '100%'; }
   }
   function renderName(){
-    const nm = member ? member.name : name;
-    document.querySelector('.cnum').textContent = member ? memberCode : '2RW 0419 2207';
-    $('ptsHow').textContent = member ? 'Your points are added by 2Raw for listening, events and offers.' : 'Earn 1 point for every minute you listen live. Points grow while the radio plays.';
+    const nm = acct ? acct.name : member ? member.name : name;
+    document.querySelector('.cnum').textContent = acct ? acct.card_no : member ? memberCode : '2RW 0419 2207';
+    $('ptsHow').textContent = acct ? 'Every play over a minute earns points' + (acct.multiplier > 1 ? ` (${acct.multiplier}× on your ${acct.plan} plan)` : '') + '.' : member ? 'Your points are added by 2Raw for listening, events and offers.' : 'Earn 1 point for every minute you listen live. Points grow while the radio plays.';
     $('pName').textContent = nm; $('cName').textContent = nm.toUpperCase(); $('nameIn').value = name;
     $('av').textContent = nm.trim().split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase() || '2R';
   }
-  $('nameForm').addEventListener('submit', e => { e.preventDefault(); const v = $('nameIn').value.trim(); if (!v) return; name = v; store.set('name', name); renderName(); });
+  $('nameForm').addEventListener('submit', e => { e.preventDefault(); if (acct) return; const v = $('nameIn').value.trim(); if (!v) return; name = v; store.set('name', name); renderName(); });
   renderFavs(); renderPts(); renderName();
-  setInterval(() => { if (live && !member){ points++; store.set('points', points); renderPts(); } }, 60000);
+  setInterval(() => { if (live && !member && !acct){ points++; store.set('points', points); renderPts(); } }, 60000);
 
   let lastView = 'home';
   function openDrawer(){ onDrawerOpen(); root.classList.add('open'); $('drawer').setAttribute('aria-hidden','false'); setTimeout(() => $('closeD').focus(), 350); }
@@ -866,7 +947,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     }
     if (b.hp <= 0){
       for (let k = 0; k < 6; k++) burst(b.x + (Math.random() - .5) * b.w, b.y + (Math.random() - .5) * b.h, k % 2 ? MTN_Y : '#ff3b3b');
-      score += 500; boss = null; nextBoss = score + 400 + bossCount * 150; spawnT = 1.5;
+      score += 500; G.bossBeat = true; boss = null; nextBoss = score + 400 + bossCount * 150; spawnT = 1.5;
       say('Mothership down! +500');
     }
   }
@@ -988,9 +1069,9 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     if (ship) draw();
     G.raf = requestAnimationFrame(loop);
   }
-  function gStart(){ if (!live) $('logoBtn').click(); gReset(); $('gPanel').hidden = true; G.running = true; G.paused = false; }
+  function gStart(){ if (!live) $('logoBtn').click(); gReset(); $('gPanel').hidden = true; G.running = true; G.paused = false; G.startedAt = new Date().toISOString(); G.bossBeat = false; G.logged = false; }
   function gOver(){
-    G.running = false;
+    G.running = false; logGame();
     if (score > best){ best = score; store.set('noteBest', best); }
     gHud(); renderNI(); pushScore();
     $('gPanel').hidden = false; $('gFinal').hidden = false;
@@ -999,7 +1080,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     $('gStart').textContent = 'Play again';
   }
   function gOpen(){ $('game').classList.add('on'); root.classList.add('gaming'); gResize(); if (!ship) gReset(); cancelAnimationFrame(G.raf); lastT = performance.now(); G.raf = requestAnimationFrame(loop); $('gStart').focus(); }
-  function gCloseFn(){ $('game').classList.remove('on'); root.classList.remove('gaming'); G.running = false; cancelAnimationFrame(G.raf); $('gPanel').hidden = false; $('gameBtn').focus(); }
+  function gCloseFn(){ if (G.running) logGame(); $('game').classList.remove('on'); root.classList.remove('gaming'); G.running = false; cancelAnimationFrame(G.raf); $('gPanel').hidden = false; $('gameBtn').focus(); }
   $('gameBtn').addEventListener('click', () => $('game').classList.contains('on') ? gCloseFn() : gOpen());
   $('gClose').addEventListener('click', gCloseFn);
   $('gStart').addEventListener('click', gStart);
@@ -1307,6 +1388,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   // ---------- Note Invaders leaderboard (shared across listeners) ----------
   const LB = { db: null, user: null, uid: null, rows: [], mine: 0, writing: Promise.resolve() };
   function renderNI(){
+    if (window.SB && !window.claude){ if (G.acctReady) renderNIHosted(); return; }
     $('niBest').textContent = best.toLocaleString();
     const rows = LB.rows.slice().sort((a,b) => b.best - a.best);
     if (!LB.db){ $('niRank').textContent = '—'; $('niOf').textContent = window.claude ? 'Sign in to be ranked' : 'Online rankings coming soon'; if (!window.claude) $('lbNote').textContent = 'Your best score is saved on this device'; }
@@ -1542,7 +1624,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     }, () => {});
   }
   $('memForm').addEventListener('submit', async e => {
-    e.preventDefault(); const code = normCode($('memIn').value);
+    e.preventDefault(); if (acct) return; const code = normCode($('memIn').value);
     if (code.length < 4){ $('memTxt').textContent = 'That code looks too short. It starts with 2RW-.'; return; }
     if (!CMS.db && !(window.SB && !window.claude)){ $('memTxt').textContent = 'Linking needs you to be signed in. Please try again in a moment.'; return; }
     $('memTxt').textContent = 'Checking your code…';
@@ -1936,6 +2018,194 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     const refresh = () => { sbMessages(); if (memberCode) sbCard(normCode(memberCode)); };
     setInterval(() => { if (!document.hidden) refresh(); }, 3 * 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  }
+
+
+  // ================= Listener accounts: login, dashboard, points for plays, tiers =================
+  const HOSTED = !!window.SB && !window.claude;
+  const HLB = { rows: [], loaded: false };
+  const fmtMins = s => { s = Math.round(+s || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h} h ${m} min` : m ? `${m} min` : `${s} s`; };
+  const tierOf = v => { let cur = tiers[0]; tiers.forEach(t => { if (v >= t.at) cur = t; }); return cur; };
+
+  function renderNIHosted(){
+    $('niBest').textContent = (acct ? Math.max(acct.best, best) : best).toLocaleString();
+    $('lbNote').textContent = 'Ranking across all listeners';
+    if (acct && acct.rank){ $('niRank').textContent = '#' + acct.rank; $('niOf').textContent = 'of ' + acct.ranked + ' player' + (acct.ranked === 1 ? '' : 's'); }
+    else { $('niRank').textContent = '—'; $('niOf').textContent = acct ? 'Play to get ranked' : 'Log in to be ranked'; }
+    if (!HLB.loaded){ $('lb').innerHTML = '<li><span class="empty">Loading the leaderboard…</span></li>'; return; }
+    if (!HLB.rows.length){ $('lb').innerHTML = '<li><span class="empty">No scores yet. Be the first on the board.</span></li>'; return; }
+    $('lb').innerHTML = HLB.rows.slice(0, 5).map(r => `<li class="${r.is_me ? 'me' : ''}"><span class="r">${+r.rank}</span><span class="n">${r.is_me ? 'You' : esc(r.name || 'Listener')}</span><span class="s">${(+r.best).toLocaleString()}</span></li>`).join('');
+  }
+  async function loadBoard(){ if (!HOSTED) return; try { HLB.rows = (await SB.rpc('leaderboard', { p_limit: 10 })) || []; } catch(e){ HLB.rows = []; } HLB.loaded = true; renderNI(); }
+
+  // ---------- dashboard ----------
+  let dashT = null;
+  function loadDash(){ clearTimeout(dashT); dashT = setTimeout(fetchDash, 400); }
+  async function fetchDash(){
+    if (!HOSTED || !SB.session){ setAcct(null); return; }
+    try { const d = await SB.rpc('my_dashboard'); setAcct(d || null); }
+    catch(e){ if (e.status === 401 || e.status === 403) setAcct(null); }
+    loadBoard();
+  }
+  function setAcct(d){
+    const was = acct;
+    acct = d ? { name: str(d.name, 40) || 'Listener', city: str(d.city, 40), card_no: str(d.card_no, 20), since: d.since, plan: str(d.plan, 40), multiplier: Math.round(num(d.multiplier, 1, 5, 1)),
+      balance: Math.round(num(d.balance, -1e9, 1e9, 0)), lifetime: Math.round(num(d.lifetime, 0, 1e9, 0)), today_listen: +d.today_listen || 0, today_game: +d.today_game || 0,
+      listen_month: +d.listen_month || 0, listen_all: +d.listen_all || 0, plays: +d.plays || 0, days_active: +d.days_active || 0,
+      best: +d.best || 0, games: +d.games || 0, rank: +d.rank || 0, ranked: +d.ranked || 0,
+      history: Array.isArray(d.history) ? d.history : [], ledger: Array.isArray(d.ledger) ? d.ledger : [] } : null;
+    if (acct){
+      const t = tierOf(acct.lifetime), lastT = store.get('lastTier', null);
+      if (lastT && lastT !== t.n && tiers.findIndex(x => x.n === t.n) > tiers.findIndex(x => x.n === lastT)) toast(`You’ve reached ${t.n}!`, 'Your loyalty card just changed colour.');
+      store.set('lastTier', t.n);
+      if (acct.best > best){ best = acct.best; store.set('noteBest', best); }
+    }
+    if (!!was !== !!acct || acct) paintAcct();
+  }
+  function paintAcct(){
+    const on = !!acct;
+    $('acctOut').hidden = on || !HOSTED; $('acctIn').hidden = !on;
+    document.querySelectorAll('.acct-only').forEach(el => el.hidden = !on);
+    document.querySelectorAll('.sample-only').forEach(el => el.hidden = on);
+    if (on){
+      $('acctWho').textContent = acct.name;
+      $('pSince').textContent = 'Listener since ' + new Date(acct.since || Date.now()).getFullYear() + (acct.city ? ' · ' + acct.city : '');
+      $('stListen').textContent = fmtMins(acct.listen_month); $('stPlays').textContent = acct.plays.toLocaleString();
+      $('stDays').textContent = acct.days_active; $('stToday').textContent = '+' + (acct.today_listen + acct.today_game).toLocaleString();
+      $('hist').innerHTML = acct.history.length ? acct.history.map(h => `<li><span class="hk ${esc(h.kind)}">${h.kind === 'radio' ? '📻' : h.kind === 'podcast' ? '🎧' : '📰'}</span><div><b>${esc(h.title)}</b><small>${esc(fmtMins(h.seconds))}${h.completed ? ' · finished' : ''} · ${esc(when(Date.parse(h.created_at)))}</small></div><em class="${h.points > 0 ? '' : 'z'}">${h.points > 0 ? '+' + (+h.points) : (+h.seconds < 60 ? 'under 1 min' : 'daily cap')}</em></li>`).join('')
+        : '<li class="empty">Nothing yet. Press play on the radio or a podcast: every play over a minute earns points.</li>';
+      const why = { welcome: 'Welcome bonus', checkin: 'Daily check-in', listen: 'Listening', game: 'Note Invaders', admin: 'From 2Raw' };
+      $('ledg').innerHTML = acct.ledger.length ? acct.ledger.map(l => `<li><div><b>${esc(why[l.reason] || 'Points')}</b><small>${esc(l.note || '')}${l.note ? ' · ' : ''}${esc(when(Date.parse(l.created_at)))}</small></div><em class="${l.delta < 0 ? 'neg' : ''}">${l.delta > 0 ? '+' : ''}${(+l.delta).toLocaleString()}</em></li>`).join('') : '';
+      $('nameIn').value = acct.name;
+    } else {
+      $('pSince').textContent = 'Listener since 2026 · Harare';
+    }
+    renderPts(); renderName(); renderNI();
+  }
+
+  // ---------- play tracking: points for every play over a minute ----------
+  const PT = { cur: null, idle: 0 };
+  function nowPlaying(){
+    if (live && audio && !audio.paused) return { kind: 'radio', item: 'live', title: '2Raw Live' };
+    if (!podAudio.paused && podCur >= 0 && pods[podCur]) return { kind: 'podcast', item: pods[podCur].key || 'p' + podCur, title: pods[podCur].t };
+    if (!vo.paused && voFor >= 0 && news[voFor]) return { kind: 'news', item: news[voFor].key || 'n' + voFor, title: news[voFor].t };
+    return null;
+  }
+  podAudio.addEventListener('ended', () => { if (PT.cur && PT.cur.kind === 'podcast') PT.cur.done = true; });
+  function flushPlay(keepalive){
+    const c = PT.cur; PT.cur = null;
+    if (!c || !acct || c.secs < 30) return;
+    SB.rpc('log_play', { p_kind: c.kind, p_item: c.item, p_title: c.title, p_seconds: Math.round(c.secs), p_started: c.started, p_complete: !!(c.done || c.frac >= .9) }, true, keepalive)
+      .then(r => { if (r && r.points > 0 && !keepalive) toast(`+${r.points} points`, `${c.title} · ${fmtMins(r.seconds)}`); loadDash(); })
+      .catch(() => {});
+  }
+  setInterval(() => {
+    if (!HOSTED || !acct){ PT.cur = null; return; }
+    const np = nowPlaying(), c = PT.cur, t = Date.now();
+    if (np && c && np.kind === c.kind && np.item === c.item){
+      c.secs += Math.min(65, (t - c.last) / 1000); c.last = t; PT.idle = 0;
+      if (c.kind === 'podcast' && podAudio.duration > 0) c.frac = podAudio.currentTime / podAudio.duration;
+      if (c.secs >= 900) flushPlay();                                   // long sessions are banked every 15 minutes
+      return;
+    }
+    if (c){ if (!np && PT.idle++ < 20){ c.last = t; return; } flushPlay(); }   // a short pause keeps the same play going
+    if (np){ PT.cur = { ...np, secs: 0, last: t, started: new Date().toISOString(), frac: 0 }; PT.idle = 0; }
+  }, 1000);
+  addEventListener('pagehide', () => flushPlay(true));
+
+  // ---------- Note Invaders scores ----------
+  function logGame(){
+    if (!HOSTED || !acct || G.logged || !G.startedAt || score <= 0) return;
+    G.logged = true;
+    SB.rpc('log_game', { p_score: score, p_started: G.startedAt, p_boss: !!G.bossBeat })
+      .then(r => { if (r && r.points > 0) toast(`+${r.points} points`, `Note Invaders · ${(+r.score).toLocaleString()}${r.best ? ' · new personal best!' : ''}`); loadDash(); })
+      .catch(() => {});
+  }
+
+  // ---------- log in / create account ----------
+  let authMode = 'new';
+  function authTab(m){
+    authMode = m;
+    $('auT').textContent = { new: 'Create your 2Raw account', in: 'Log in to 2Raw', forgot: 'Reset your password' }[m];
+    $('auP').textContent = { new: 'Get 100 welcome points, then earn points every time you listen for more than a minute.', in: 'Welcome back. Your points, history and scores are waiting.', forgot: 'We’ll email you a link to choose a new password.' }[m];
+    $('auNameL').hidden = m !== 'new'; $('auPwL').hidden = m === 'forgot';
+    $('auGo').textContent = { new: 'Create account', in: 'Log in', forgot: 'Send reset link' }[m];
+    $('auPw').autocomplete = m === 'new' ? 'new-password' : 'current-password';
+    $('auSwap').textContent = m === 'new' ? 'Already have an account? Log in' : 'New here? Create an account';
+    $('auForgot').hidden = m !== 'in';
+    $('auMsg').textContent = ''; $('auMsg').className = 'shs';
+  }
+  function openAuth(m){ authTab(m); $('authm').classList.add('on'); $('authm').setAttribute('aria-hidden', 'false'); setTimeout(() => (m === 'new' ? $('auName') : $('auEmail')).focus(), 200); }
+  function closeAuth(){ $('authm').classList.remove('on'); $('authm').setAttribute('aria-hidden', 'true'); }
+  const auMsg = (t, err) => { $('auMsg').textContent = t; $('auMsg').className = 'shs' + (err ? ' err' : ''); };
+  $('acctJoin').addEventListener('click', () => openAuth('new'));
+  $('acctLogin').addEventListener('click', () => openAuth('in'));
+  $('auSwap').addEventListener('click', () => authTab(authMode === 'new' ? 'in' : 'new'));
+  $('auForgot').addEventListener('click', () => authTab('forgot'));
+  $('auX').addEventListener('click', closeAuth);
+  $('authm').addEventListener('click', e => { if (e.target === $('authm')) closeAuth(); });
+  $('auF').addEventListener('submit', async e => {
+    e.preventDefault();
+    const nm = $('auName').value.trim(), email = $('auEmail').value.trim().toLowerCase(), pw = $('auPw').value;
+    if (authMode === 'new' && nm.length < 2){ auMsg('Please enter your name.', true); $('auName').focus(); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email)){ auMsg('Please enter your email address.', true); $('auEmail').focus(); return; }
+    if (authMode !== 'forgot' && pw.length < 8){ auMsg('Passwords need at least 8 characters.', true); $('auPw').focus(); return; }
+    $('auGo').disabled = true; auMsg('Please wait…');
+    const back = location.origin + location.pathname + '#you';
+    try {
+      if (authMode === 'new'){
+        const r = await SB.signUp(email, pw, back, { display_name: nm });
+        if (r && r.access_token){ await afterLogin(true); }
+        else auMsg('Almost there: check your email and tap the link to confirm your account.');
+      } else if (authMode === 'in'){ await SB.signIn(email, pw); await afterLogin(false); }
+      else { await SB.recover(email, back); auMsg('If that email has an account, a reset link is on its way.'); }
+    } catch(err){
+      const m = String(err.message || '');
+      auMsg(/invalid login/i.test(m) ? 'That email and password don’t match.' : /not confirmed/i.test(m) ? 'Please confirm your email first: tap the link we sent you.'
+        : /already registered|already been registered/i.test(m) ? 'That email already has an account. Log in instead.' : /rate limit/i.test(m) ? 'Too many tries. Please wait a few minutes.' : m || 'Something went wrong. Please try again.', true);
+    } finally { $('auGo').disabled = false; }
+  });
+  async function afterLogin(isNew){
+    $('auPw').value = ''; closeAuth();
+    await fetchDash();
+    try { const c = await SB.rpc('daily_checkin'); if (c && c.points > 0) loadDash(); } catch(e){}
+    if (acct) toast(isNew ? 'Welcome to 2Raw!' : 'Welcome back, ' + acct.name.split(' ')[0], isNew ? '100 welcome points are on your card.' : acct.balance.toLocaleString() + ' points on your card.');
+    if (location.hash !== '#you') location.hash = 'you';
+  }
+  $('acctOutBtn').addEventListener('click', async () => { flushPlay(); await SB.signOut(); setAcct(null); toast('Logged out', 'See you soon.'); });
+  $('pwForm')?.addEventListener('submit', async e => {
+    e.preventDefault(); const pw = $('pwNew').value;
+    if (pw.length < 8){ $('pwMsg').textContent = 'Passwords need at least 8 characters.'; return; }
+    try { await SB.updatePassword(pw); $('pwBox').hidden = true; toast('Password changed', 'Use it next time you log in.'); } catch(err){ $('pwMsg').textContent = err.message || 'Could not change the password.'; }
+  });
+
+  // name on card + membership code for logged-in listeners
+  $('nameForm').addEventListener('submit', async e => {
+    if (!acct) return; e.preventDefault();
+    const v = $('nameIn').value.trim(); if (!v) return;
+    try { await SB.rpc('update_profile', { p_name: v, p_city: acct.city || null }); acct.name = v; paintAcct(); toast('Saved', 'Your card shows ' + v + '.'); } catch(err){}
+  });
+  $('memForm').addEventListener('submit', async e => {
+    if (!acct) return; e.preventDefault();
+    const code = normCode($('memIn').value); if (code.length < 4){ $('memTxt').textContent = 'That code looks too short. It starts with 2RW-.'; return; }
+    try { const r = await SB.rpc('link_member', { p_code: '2RW-' + code });
+      if (r && r.ok){ $('memIn').value = ''; memberCode = '2RW-' + code; store.set('memberCode', memberCode); sbCard(code); fetchDash(); toast('Membership linked', (r.plan || '') + ' benefits now apply to your account.'); }
+      else $('memTxt').textContent = 'We could not find that code. Check the WhatsApp message from 2Raw.';
+    } catch(err){ $('memTxt').textContent = 'Could not check the code right now. Try again shortly.'; }
+  });
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('authm').classList.contains('on')){ closeAuth(); e.stopImmediatePropagation(); } }, true);
+
+  G.acctReady = true;
+  if (HOSTED){
+    const link = SB.fromLink();
+    (async () => {
+      if (link && link.type === 'recovery'){ await fetchDash(); $('pwBox').hidden = false; location.hash = 'you'; toast('Choose a new password', 'Type it under Your account.'); }
+      else if (link && link.error) toast('That link didn’t work', link.error);
+      else if (SB.session){ await fetchDash(); try { const c = await SB.rpc('daily_checkin'); if (c && c.points > 0){ loadDash(); toast('+5 points', 'Daily check-in. See you tomorrow!'); } } catch(e){} if (link) location.hash = 'you'; }
+      else { paintAcct(); loadBoard(); }
+    })();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && acct) loadDash(); });
   }
 
 }

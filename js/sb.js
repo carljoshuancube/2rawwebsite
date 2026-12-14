@@ -10,13 +10,13 @@
   let refreshing = null;
 
   async function call(path, opts = {}) {
-    const { method = 'GET', body, headers = {}, auth = true } = opts;
+    const { method = 'GET', body, headers = {}, auth = true, keepalive = false } = opts;
     if (auth && session) await refresh();
     const h = { apikey: C.key, ...headers };
     if (auth && session && session.access_token) h.Authorization = 'Bearer ' + session.access_token;
     let payload = body;
     if (body !== undefined && !(body instanceof Blob)) { h['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
-    const r = await fetch(C.url + path, { method, headers: h, body: payload });
+    const r = await fetch(C.url + path, { method, headers: h, body: payload, keepalive });
     const txt = await r.text();
     let data = null;
     try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
@@ -42,7 +42,7 @@
     get session() { return session; },
     get email() { return session && session.user ? session.user.email : ''; },
     async signIn(email, password) { const s = await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password }, auth: false }); setSession(s); return s; },
-    signUp(email, password, redirect) { return call('/auth/v1/signup' + (redirect ? '?redirect_to=' + enc(redirect) : ''), { method: 'POST', body: { email, password }, auth: false }); },
+    async signUp(email, password, redirect, data) { const r = await call('/auth/v1/signup' + (redirect ? '?redirect_to=' + enc(redirect) : ''), { method: 'POST', body: data ? { email, password, data } : { email, password }, auth: false }); if (r && r.access_token) setSession(r); return r; },
     recover(email, redirect) { return call('/auth/v1/recover' + (redirect ? '?redirect_to=' + enc(redirect) : ''), { method: 'POST', body: { email }, auth: false }); },
     updatePassword(password) { return call('/auth/v1/user', { method: 'PUT', body: { password } }); },
     async signOut() { try { await call('/auth/v1/logout', { method: 'POST' }); } catch (e) {} save(null); },
@@ -60,7 +60,7 @@
     upsert(table, row) { return call(`/rest/v1/${table}`, { method: 'POST', body: row, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); },
     insert(table, row, auth = true) { return call(`/rest/v1/${table}`, { method: 'POST', body: row, headers: { Prefer: 'return=minimal' }, auth }); },
     remove(table, match) { return call(`/rest/v1/${table}?${match}`, { method: 'DELETE' }); },
-    rpc(fn, args = {}, auth = true) { return call(`/rest/v1/rpc/${fn}`, { method: 'POST', body: args, auth }); },
+    rpc(fn, args = {}, auth = true, keepalive = false) { return call(`/rest/v1/rpc/${fn}`, { method: 'POST', body: args, auth, keepalive }); },
     async upload(path, file) {
       await call(`/storage/v1/object/${C.bucket}/${path}`, { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true', 'cache-control': '31536000' } });
       return publicUrl(path);
