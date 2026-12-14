@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0607">
+<title>2Raw admin</title>
+<link rel="icon" href="../img/icon-192.png">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0607;--panel:#140a0c;--line:rgba(255,255,255,.1);--ink:#f6eeee;--mute:#b3a3a5;--red:#e50914;--red2:#ff3b3b;--gold:#e8b75a;--ok:#1fa855}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* login */
+.gate{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 20%,#3a0a10,#0b0607 65%)}
+.card{width:min(420px,100%);background:rgba(20,10,12,.92);border:1px solid var(--line);border-radius:22px;padding:28px 24px;display:grid;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.card .logo{width:76px;height:76px;border-radius:50%;justify-self:center;box-shadow:0 0 34px rgba(229,9,20,.6)}
+.card h1{margin:0;font-size:22px;text-align:center}
+.card p{margin:0;color:var(--mute);font-size:14px;text-align:center;line-height:1.5}
+label{display:grid;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
+input,select,textarea{width:100%;color:#fff;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+select option{background:#1d1012}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn.g{background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.btn.d{background:rgba(229,9,20,.14);border:1px solid rgba(255,59,59,.5);color:#ff9a9a}
+.btn.w{background:var(--ok)}
+.btn[disabled]{opacity:.55;cursor:default}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:6px;font-size:14px}
+.msg{font-size:14px;text-align:center;min-height:20px;color:var(--gold);margin:0}
+.msg.err{color:#ff8a8a}
+/* app */
+.app{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(14px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.top img{width:36px;height:36px;border-radius:50%}
+.top b{font-size:17px;flex:1}
+.who{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex-basis:100%;padding-bottom:2px}
+.tabs button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:#e8dede;font-weight:700;cursor:pointer}
+.tabs button[aria-current=page]{background:var(--red);border-color:var(--red);color:#fff}
+.tabs i{font-style:normal;background:var(--gold);color:#1a0e05;border-radius:999px;padding:0 7px;margin-left:6px;font-size:12px}
+.tabs i:empty{display:none}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,410px) 1fr}
+.list{overflow-y:auto;border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}
+.ed{overflow-y:auto;padding:18px 22px 60px}
+.atop{display:flex;gap:8px;position:sticky;top:-12px;background:var(--bg);padding:4px 0 8px;z-index:1}
+.atop input{flex:1;min-width:0;font-size:15px;padding:9px 12px}
+.row{display:flex;gap:10px;align-items:center;text-align:left;width:100%;border:1px solid transparent;border-radius:12px;padding:8px;background:rgba(255,255,255,.03);color:#fff;cursor:pointer}
+.row[aria-current=true]{border-color:var(--red2);background:rgba(229,9,20,.12)}
+.row img{width:52px;height:52px;border-radius:9px;object-fit:cover;flex:none;background:#222}
+.row .av{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,#e50914,#3a0a10)}
+.row div{flex:1;min-width:0}
+.row b{font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.row span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.tg{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px;background:rgba(232,183,90,.18);color:var(--gold);font-style:normal}
+.tg.off{background:rgba(255,255,255,.08);color:var(--mute)}
+.sum{font-size:12px;color:var(--mute);margin:0 0 4px}
+.empty{color:var(--mute);font-size:14px;padding:20px 4px;line-height:1.5}
+form.f,.f{display:grid;gap:14px;max-width:780px}
+.f h2{margin:0;font-size:21px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;color:#fff}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.big{min-height:240px}
+.hint{font-size:12px;color:var(--mute);margin:-6px 0 0;line-height:1.5}
+.media{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.media img{width:160px;height:106px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.media audio{width:min(100%,360px)}
+.up{position:relative;overflow:hidden}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.acts{display:flex;gap:10px;flex-wrap:wrap;position:sticky;bottom:-60px;background:var(--bg);padding:12px 0}
+.pts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pts input{width:140px}
+.status{margin:0;padding:9px 16px;font-size:13px;color:var(--gold);min-height:36px;border-top:1px solid var(--line);background:var(--panel)}
+.status.err{color:#ff8a8a}
+.back{display:none}
+@media(max-width:780px){
+  .body{grid-template-columns:1fr}.list{border-right:0}
+  .ed{display:none}.app.editing .ed{display:block}.app.editing .list{display:none}
+  .back{display:inline-flex;justify-self:start}
+  .two{grid-template-columns:1fr}
+  .who{display:none}
+  .top b{font-size:15px;white-space:nowrap}.top .btn{min-height:40px;padding:0 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- sign in -->
+<main class="gate" id="gate">
+  <div class="card">
+    <img class="logo" src="../img/logo.jpg" alt="2Raw">
+    <h1 id="gT">2Raw admin</h1>
+    <p id="gP">Sign in to edit the website.</p>
+    <form id="gF" class="f" style="gap:12px" novalidate>
+      <label>Email<input id="gE" type="email" autocomplete="username" required></label>
+      <label id="gPwL">Password<input id="gPw" type="password" autocomplete="current-password" minlength="8" required></label>
+      <button class="btn" id="gGo">Sign in</button>
+    </form>
+    <p class="msg" id="gM" role="status" aria-live="polite"></p>
+    <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap">
+      <button class="link" id="gNew">First time? Create your password</button>
+      <button class="link" id="gForgot">Forgot password</button>
+      <button class="link" id="gBack" hidden>Back to sign in</button>
+    </div>
+  </div>
+</main>
+
+<!-- back end -->
+<div class="app" id="app" hidden>
+  <header class="top">
+    <img src="../img/logo.jpg" alt="">
+    <b>2Raw back end</b>
+    <span class="who" id="who"></span>
+    <a class="btn g" href="../" target="_blank" rel="noopener">View site</a>
+    <button class="btn g" id="out">Sign out</button>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <button data-t="articles" aria-current="page">Articles</button>
+      <button data-t="podcasts">Podcasts</button>
+      <button data-t="members">Subscribers &amp; points</button>
+      <button data-t="messages">Messages</button>
+      <button data-t="requests">Requests<i id="reqN"></i></button>
+      <button data-t="plans">Plans</button>
+    </nav>
+  </header>
+  <div class="body"><section class="list" id="list" aria-label="Items"></section><section class="ed" id="ed" aria-label="Editor"></section></div>
+  <p class="status" id="st" role="status" aria-live="polite"></p>
+</div>
+
+<script src="../data/content.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/sb.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const BASE = window.BASE_CONTENT;
+  const SECS = BASE.sections.slice(0, 7);
+  const HERE = location.origin + location.pathname;
+  const SITE = new URL('../', location.href).href;
+  if (!window.SB){ $('gM').textContent = 'The database settings are missing.'; $('gM').className = 'msg err'; }
+
+  // ---------- sign in ----------
+  let mode = 'in';
+  function gateMode(m){
+    mode = m;
+    const t = { in:['2Raw admin','Sign in to edit the website.','Sign in'], new:['Create your password','Use the email address that was added as an admin. We’ll email you a link to confirm it.','Create account'],
+                forgot:['Reset your password','We’ll email you a link to choose a new password.','Send reset link'], reset:['Choose a new password','Type a new password for your admin account.','Save new password'] }[m];
+    $('gT').textContent = t[0]; $('gP').textContent = t[1]; $('gGo').textContent = t[2];
+    $('gPwL').hidden = m === 'forgot'; $('gE').closest('label').hidden = m === 'reset';
+    $('gPw').autocomplete = m === 'in' ? 'current-password' : 'new-password';
+    $('gNew').hidden = m !== 'in'; $('gForgot').hidden = m !== 'in'; $('gBack').hidden = m === 'in' || m === 'reset';
+    gMsg('');
+  }
+  const gMsg = (t, err) => { $('gM').textContent = t; $('gM').className = 'msg' + (err ? ' err' : ''); };
+  $('gNew').onclick = () => gateMode('new'); $('gForgot').onclick = () => gateMode('forgot'); $('gBack').onclick = () => gateMode('in');
+  $('gF').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('gE').value.trim().toLowerCase(), pw = $('gPw').value;
+    if (mode !== 'reset' && !/^\S+@\S+\.\S+$/.test(email)){ gMsg('Please enter your email address.', true); $('gE').focus(); return; }
+    if (mode !== 'forgot' && pw.length < 8){ gMsg('Passwords need at least 8 characters.', true); $('gPw').focus(); return; }
+    $('gGo').disabled = true; gMsg('Please wait…');
+    try {
+      if (mode === 'in'){ await SB.signIn(email, pw); await enter(); }
+      else if (mode === 'new'){ const r = await SB.signUp(email, pw, HERE);
+        if (r && r.access_token){ await enter(); } else gMsg('Check your email and tap the confirmation link. It brings you back here, signed in.'); }
+      else if (mode === 'forgot'){ await SB.recover(email, HERE); gMsg('If that email is an account, a reset link is on its way.'); }
+      else { await SB.updatePassword(pw); await enter(); }
+    } catch(err){
+      const m = String(err.message || '');
+      gMsg(/invalid login/i.test(m) ? 'That email and password don’t match.' : /not confirmed/i.test(m) ? 'Please confirm your email first: tap the link we sent you.' : /registered/i.test(m) ? 'That email already has a password. Sign in, or use Forgot password.' : m || 'Something went wrong. Please try again.', true);
+    } finally { $('gGo').disabled = false; }
+  });
+
+  async function enter(){
+    let ok = false;
+    try { await SB.user(); ok = await SB.rpc('is_admin'); } catch(e){ gMsg('Could not reach the database. Check your connection and try again.', true); return; }
+    if (!ok){ gMsg('Signed in as ' + SB.email + ', but this email isn’t on the 2Raw admin list.', true); await SB.signOut(); return; }
+    $('gate').hidden = true; $('app').hidden = false; $('who').textContent = SB.email;
+    loadAll();
+  }
+  $('out').onclick = async () => { await SB.signOut(); location.reload(); };
+
+  // ---------- data ----------
+  const D = { art: {}, pod: {}, plans: null, members: [], messages: [], requests: [] };
+  const toMap = rows => Object.fromEntries((rows || []).map(r => [r.key, r.data || {}]));
+  async function loadAll(){
+    st('Loading…');
+    try {
+      const [a, p, s, m, g, r] = await Promise.all([
+        SB.select('articles', 'select=key,data'), SB.select('podcasts', 'select=key,data'), SB.select('settings', 'select=key,data&key=eq.tiers'),
+        SB.select('members', 'select=*&order=name'), SB.select('messages', 'select=*&order=created_at.desc&limit=200'), SB.select('requests', 'select=*&order=created_at.desc')]);
+      D.art = toMap(a); D.pod = toMap(p); D.plans = s && s[0] && Array.isArray(s[0].data.plans) ? s[0].data.plans : null;
+      D.members = m || []; D.messages = g || []; D.requests = r || [];
+      $('reqN').textContent = D.requests.length || '';
+      st(''); render();
+    } catch(e){ st('Could not load: ' + e.message, true); }
+  }
+  const plans = () => (D.plans || BASE.plans).map(p => ({ ...p, perks: [...(p.perks || [])] }));
+  const money = n => +n === 0 ? 'Free' : '$' + n;
+
+  // merged lists (built-in content with saved edits on top)
+  function articles(){
+    const base = [...BASE.articles.map((n, i) => ({ ...n, key: n.key || 'a' + i })), ...BASE.features.map((n, i) => ({ ...n, key: 'f' + (i + 1) }))]
+      .map(b => ({ ...b, base: true, ...(D.art[b.key] || {}), edited: !!D.art[b.key] }));
+    const extra = Object.entries(D.art).filter(([k]) => k[0] === 'x').map(([k, d]) => ({ key: k, custom: true, sec: 'News', t: 'Untitled', img: '../img/news/c/a1.jpg', ...d, edited: true }))
+      .sort((a, b) => (b.created || 0) - (a.created || 0));
+    return [...extra, ...base];
+  }
+  function podcasts(){
+    const base = BASE.pods.map((p, i) => ({ ...p, key: 'p' + (i + 1), base: true, pop: BASE.popular.indexOf(i) + 1, fresh: BASE.fresh.indexOf(i) + 1 }))
+      .map(b => ({ ...b, ...(D.pod[b.key] || {}), edited: !!D.pod[b.key] }));
+    const extra = Object.entries(D.pod).filter(([k]) => k[0] === 'x').map(([k, d]) => ({ key: k, custom: true, t: 'Untitled show', c: 'Talk', m: 30, img: '', ...d, edited: true }))
+      .sort((a, b) => (b.created || 0) - (a.created || 0));
+    return [...extra, ...base];
+  }
+  const imgSrc = s => !s ? '../img/logo.jpg' : /^https:\/\//.test(s) ? s : '../' + s;
+
+  // ---------- layout ----------
+  let tab = 'articles', sel = null, q = '', prefill = null;
+  const st = (t, err) => { $('st').textContent = t; $('st').className = 'status' + (err ? ' err' : ''); };
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; setTab(b.dataset.t); });
+  function setTab(t){ tab = t; sel = null; q = ''; [...$('tabs').children].forEach(x => x.dataset.t === t ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); $('app').classList.remove('editing'); render(); }
+  function render(){ renderList(); renderEd(); }
+  const hit = s => !q || String(s).toLowerCase().includes(q.toLowerCase());
+  const head = (ph, nl) => `<div class="atop"><label class="sr" for="q">${ph}</label><input id="q" placeholder="${ph}" value="${esc(q)}">${nl ? `<button class="btn" data-new="1">${nl}</button>` : ''}</div>`;
+  function renderList(){
+    let h = '';
+    if (tab === 'articles'){
+      const it = articles().filter(n => hit(n.t + ' ' + n.sec));
+      h = head('Search articles', '+ New') + it.map(n => `<button class="row" data-k="${esc(n.key)}" aria-current="${sel === n.key}"><img src="${esc(imgSrc(n.img))}" alt=""><div><b>${esc(n.t)}</b><span>${esc(n.sample ? '2Raw Features' : n.sec)}${n.hidden ? '<em class="tg off">Hidden</em>' : ''}${n.edited ? '<em class="tg">Edited</em>' : ''}</span></div></button>`).join('');
+    } else if (tab === 'podcasts'){
+      const it = podcasts().filter(p => hit(p.t + ' ' + p.c));
+      h = head('Search podcasts', '+ New') + it.map(p => `<button class="row" data-k="${esc(p.key)}" aria-current="${sel === p.key}"><img src="${esc(imgSrc(p.img))}" alt=""><div><b>${esc(p.t)}</b><span>${esc(p.c)} · ${+p.m || 0} min${p.audio ? ' · 🎧' : ''}${p.hidden ? '<em class="tg off">Hidden</em>' : ''}${p.edited ? '<em class="tg">Edited</em>' : ''}</span></div></button>`).join('');
+    } else if (tab === 'members'){
+      const it = D.members.filter(m => hit([m.name, m.phone, m.email, m.code, m.plan, m.city].join(' ')));
+      h = head('Search subscribers', '+ Add') + `<p class="sum">${D.members.length} subscriber${D.members.length === 1 ? '' : 's'} · ${D.members.reduce((a, m) => a + (+m.points || 0), 0).toLocaleString()} points issued</p>` +
+        (it.length ? it.map(m => `<button class="row" data-k="${esc(m.code)}" aria-current="${sel === m.code}"><span class="av">${esc(initials(m.name))}</span><div><b>${esc(m.name)}</b><span>${esc(m.plan)} · ${(+m.points).toLocaleString()} pts · ${esc(m.code)}${m.status === 'paused' ? '<em class="tg off">Paused</em>' : ''}</span></div></button>`).join('')
+          : `<p class="empty">${D.members.length ? 'No subscribers match.' : 'No subscribers yet. Add one, or accept a request.'}</p>`);
+    } else if (tab === 'messages'){
+      const it = D.messages.filter(g => hit(g.title + ' ' + g.body));
+      h = head('Search messages', '+ New') + (it.length ? it.map(g => `<button class="row" data-k="${esc(g.id)}" aria-current="${sel === g.id}"><span class="av">✉</span><div><b>${esc(g.title)}</b><span>${esc(audLabel(g))} · ${esc(when(g.created_at))}${g.notify ? ' · 🔔' : ''}</span></div></button>`).join('')
+        : '<p class="empty">No messages yet. Send news, invites or offers to everyone, one plan, or one subscriber.</p>');
+    } else if (tab === 'requests'){
+      h = D.requests.length ? D.requests.map(r => `<button class="row" data-k="${esc(r.id)}" aria-current="${sel === r.id}"><span class="av">${esc(initials(r.name))}</span><div><b>${esc(r.name)}</b><span>${esc(r.plan)} · ${esc(r.phone)} · ${esc(when(r.created_at))}</span></div></button>`).join('')
+        : '<p class="empty">No requests yet. When someone picks a plan on the website, it shows up here as well as on WhatsApp.</p>';
+    } else {
+      h = plans().map((p, i) => `<button class="row" data-k="${i}" aria-current="${String(sel) === String(i)}"><span class="av">${i + 1}</span><div><b>${esc(p.name)}</b><span>${esc(money(p.now))}/month · was $${esc(p.was)}</span></div></button>`).join('');
+    }
+    $('list').innerHTML = h;
+    const qi = $('q'); if (qi) qi.addEventListener('input', () => { q = qi.value; const pos = qi.selectionStart; renderList(); const q2 = $('q'); q2.focus(); q2.setSelectionRange(pos, pos); });
+  }
+  $('list').addEventListener('click', e => {
+    if (e.target.closest('[data-new]')){ sel = '__new'; } else { const r = e.target.closest('[data-k]'); if (!r) return; sel = r.dataset.k; }
+    $('app').classList.add('editing'); renderList(); renderEd(); $('ed').scrollTop = 0;
+  });
+  $('ed').addEventListener('click', e => { if (e.target.closest('[data-back]')){ sel = null; $('app').classList.remove('editing'); render(); } });
+  const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const when = t => { if (!t) return ''; const d = new Date(t), s = (Date.now() - d) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const audLabel = g => g.to_code ? 'To ' + (D.members.find(m => m.code === g.to_code)?.name || g.to_code) : g.audience === 'all' ? 'Everyone' : g.audience + ' subscribers';
+  const back = '<button type="button" class="btn g back" data-back="1">← Back</button>';
+  const field = (lbl, id, val, extra = '') => `<label>${lbl}<input id="${id}" value="${esc(val ?? '')}" ${extra}></label>`;
+  function confirmTap(b){ if (b.dataset.sure) return true; const l = b.textContent; b.dataset.sure = 1; b.textContent = 'Tap again to confirm'; setTimeout(() => { if (b.isConnected){ delete b.dataset.sure; b.textContent = l; } }, 4000); return false; }
+  async function run(fn, okMsg){ st('Saving…'); try { await fn(); st(okMsg); return true; } catch(e){ st('Could not save: ' + (e.message || 'please try again'), true); return false; } }
+
+  function renderEd(){
+    const E = $('ed');
+    if (sel == null){ E.innerHTML = `<p class="empty">${{ articles:'Pick an article to edit, or tap + New. Changes go live on the website as soon as you save.', podcasts:'Pick a podcast to edit, or tap + New. You can upload a cover and the episode audio (MP3, up to 50 MB).', members:'Pick a subscriber to change their plan or loyalty points, or tap + Add.', messages:'Pick a message to see or delete it, or tap + New to send one.', requests:'Pick a request to add that person as a subscriber.', plans:'Pick a plan to change its name, prices and benefits.' }[tab]}</p>`; return; }
+    ({ articles: edArticle, podcasts: edPodcast, members: edMember, messages: edMessage, requests: edRequest, plans: edPlan })[tab](E);
+  }
+
+  // ---------- uploads ----------
+  async function shrink(file, max = 1600){
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+    const bmp = await createImageBitmap(file).catch(() => null); if (!bmp) return file;
+    const s = Math.min(1, max / Math.max(bmp.width, bmp.height)); if (s === 1 && file.size < 900000) return file;
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .86)); return blob ? new File([blob], 'photo.jpg', { type: 'image/jpeg' }) : file;
+  }
+  const slug = s => String(s || 'file').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'file';
+  function wireUpload(inputId, kind, onDone){
+    const f = $(inputId); if (!f) return;
+    f.addEventListener('change', async () => {
+      let file = f.files[0]; if (!file) return;
+      if (kind === 'audio' && !/^audio\//.test(file.type)){ st('Please choose an audio file such as an MP3.', true); return; }
+      if (kind === 'img' && !/^image\//.test(file.type)){ st('Please choose a picture (JPG, PNG or WebP).', true); return; }
+      if (kind === 'img') file = await shrink(file);
+      if (file.size > 50 * 1024 * 1024){ st('That file is over 50 MB, the upload limit on the free plan.', true); return; }
+      st(kind === 'audio' ? 'Uploading audio… keep this page open.' : 'Uploading picture…');
+      try {
+        const ext = kind === 'audio' ? (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') : (file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg');
+        const url = await SB.upload(`${kind === 'audio' ? 'audio' : 'images'}/${Date.now().toString(36)}-${slug(file.name.replace(/\.[^.]+$/, ''))}.${ext}`, file);
+        onDone(url); st(kind === 'audio' ? 'Audio uploaded. Press Save to publish it.' : 'Picture uploaded. Press Save to publish it.');
+      } catch(e){ st('Upload failed: ' + (e.message || 'please try again'), true); }
+    });
+  }
+
+  // ---------- articles ----------
+  function edArticle(E){
+    const isNew = sel === '__new';
+    const n = isNew ? { key: 'x' + Date.now().toString(36), custom: true, sec: 'News', t: '', lede: '', body: [], src: '', credit: '', img: '', fx: .5 } : articles().find(x => x.key === sel);
+    if (!n){ sel = null; renderEd(); return; }
+    const s = { img: n.img, fxTouched: false };
+    E.innerHTML = `<form class="f" id="ef">${back}<h2>${isNew ? 'New article' : 'Edit article'}</h2>
+      <div class="two"><label>Section<select id="eSec" ${n.sample ? 'disabled' : ''}>${(n.sample ? ['2Raw Features'] : SECS).map(x => `<option ${x === n.sec || n.sample ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+      <label class="chk" style="align-self:end"><input type="checkbox" id="eShow" ${n.hidden ? '' : 'checked'}> Show on the website</label></div>
+      ${field('Headline', 'eT', n.t, 'maxlength="200" required')}
+      <label>Intro (shown first and on share images)<textarea id="eL" maxlength="600">${esc(n.lede)}</textarea></label>
+      <label>Article text<textarea id="eB" class="big">${esc((n.body || []).join('\n\n'))}</textarea></label>
+      <p class="hint">Leave an empty line between paragraphs.</p>
+      <div class="two">${field('Source', 'eS', n.src, 'maxlength="200"')}${field('Photo credit', 'eC', n.credit, 'maxlength="200"')}</div>
+      <div><span style="font-size:13px;color:var(--mute);font-weight:600">Picture</span>
+        <div class="media"><img id="eImg" src="${esc(imgSrc(n.img))}" alt="" style="object-position:${Math.round((n.fx ?? .5) * 100)}% 35%">
+        <span class="btn g up">Upload picture<input type="file" id="eF" accept="image/*" aria-label="Upload picture"></span></div></div>
+      <label>Picture focus (left ↔ right)<input type="range" id="eX" min="0" max="100" value="${Math.round((n.fx ?? .5) * 100)}"></label>
+      <div class="acts"><button class="btn">Save and publish</button>
+        ${n.base && n.edited ? '<button type="button" class="btn g" id="eUndo">Undo my edits</button>' : ''}
+        ${!isNew && n.custom ? '<button type="button" class="btn d" id="eDel">Delete article</button>' : ''}</div></form>`;
+    wireUpload('eF', 'img', url => { s.img = url; $('eImg').src = url; });
+    $('eX').addEventListener('input', () => { s.fxTouched = true; $('eImg').style.objectPosition = `${$('eX').value}% 35%`; });
+    $('ef').addEventListener('submit', async e => { e.preventDefault();
+      const t = $('eT').value.trim(); if (!t){ st('Please add a headline.', true); $('eT').focus(); return; }
+      const data = { sec: n.sample ? n.sec : $('eSec').value, t, lede: $('eL').value.trim(), body: $('eB').value.split(/\n\s*\n/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean),
+        src: $('eS').value.trim(), credit: $('eC').value.trim(), hidden: !$('eShow').checked, edited: Date.now() };
+      if (s.img) data.img = s.img;
+      if (s.fxTouched || s.img !== n.img || n.fx != null) data.fx = +$('eX').value / 100;
+      if (n.custom) data.created = D.art[n.key]?.created || Date.now();
+      if (await run(() => SB.upsert('articles', { key: n.key, data }), 'Article saved. It’s live on the website.')){ D.art[n.key] = data; sel = n.key; render(); }
+    });
+    $('eUndo')?.addEventListener('click', async () => { if (await run(() => SB.remove('articles', 'key=eq.' + encodeURIComponent(n.key)), 'Edits undone. The original article is back.')){ delete D.art[n.key]; render(); } });
+    $('eDel')?.addEventListener('click', async ev => { if (!confirmTap(ev.target)) return; if (await run(() => SB.remove('articles', 'key=eq.' + encodeURIComponent(n.key)), 'Article deleted.')){ delete D.art[n.key]; sel = null; $('app').classList.remove('editing'); render(); } });
+  }
+
+  // ---------- podcasts ----------
+  function edPodcast(E){
+    const isNew = sel === '__new';
+    const p = isNew ? { key: 'x' + Date.now().toString(36), custom: true, t: '', c: 'Talk', m: 30, img: '', audio: '', pop: 0, fresh: 1 } : podcasts().find(x => x.key === sel);
+    if (!p){ sel = null; renderEd(); return; }
+    const s = { img: p.img, audio: p.audio || '' };
+    E.innerHTML = `<form class="f" id="ef">${back}<h2>${isNew ? 'New podcast' : 'Edit podcast'}</h2>
+      ${field('Show name', 'pT', p.t, 'maxlength="120" required')}
+      <div class="two">${field('Category', 'pC', p.c, 'maxlength="40"')}${field('Episode length (minutes)', 'pM', p.m, 'type="number" min="1" max="600" inputmode="numeric"')}</div>
+      <div><span style="font-size:13px;color:var(--mute);font-weight:600">Cover</span>
+        <div class="media"><img id="pImg" src="${esc(imgSrc(p.img))}" alt=""><span class="btn g up">Upload cover<input type="file" id="pF" accept="image/*" aria-label="Upload cover"></span></div></div>
+      <div><span style="font-size:13px;color:var(--mute);font-weight:600">Episode audio</span>
+        <div class="media"><audio id="pA" controls preload="none" ${s.audio ? `src="${esc(s.audio)}"` : 'hidden'}></audio>
+        <span id="pNone" class="hint" style="margin:0" ${s.audio ? 'hidden' : ''}>No audio yet: plays the 2Raw demo track.</span>
+        <span class="btn g up">Upload MP3<input type="file" id="pAF" accept="audio/*" aria-label="Upload episode audio"></span></div></div>
+      <p class="hint">Up to 50 MB per file on the free plan (about 50 minutes at 128 kbps).</p>
+      <div class="two">${field('Most popular position (0 = not listed)', 'pPop', p.pop || 0, 'type="number" min="0" max="20" inputmode="numeric"')}${field('Brand new position (0 = not listed)', 'pFr', p.fresh || 0, 'type="number" min="0" max="20" inputmode="numeric"')}</div>
+      <label class="chk"><input type="checkbox" id="pShow" ${p.hidden ? '' : 'checked'}> Show on the website</label>
+      <div class="acts"><button class="btn">Save and publish</button>
+        ${p.base && p.edited ? '<button type="button" class="btn g" id="eUndo">Undo my edits</button>' : ''}
+        ${!isNew && p.custom ? '<button type="button" class="btn d" id="eDel">Delete podcast</button>' : ''}</div></form>`;
+    wireUpload('pF', 'img', url => { s.img = url; $('pImg').src = url; });
+    wireUpload('pAF', 'audio', url => { s.audio = url; $('pA').src = url; $('pA').hidden = false; $('pNone').hidden = true; });
+    $('ef').addEventListener('submit', async e => { e.preventDefault();
+      const t = $('pT').value.trim(); if (!t){ st('Please add a show name.', true); $('pT').focus(); return; }
+      const data = { t, c: $('pC').value.trim() || 'Talk', m: Math.max(1, Math.round(+$('pM').value || 30)), pop: Math.max(0, +$('pPop').value || 0), fresh: Math.max(0, +$('pFr').value || 0), hidden: !$('pShow').checked, edited: Date.now() };
+      if (s.img) data.img = s.img; if (s.audio) data.audio = s.audio;
+      if (p.custom) data.created = D.pod[p.key]?.created || Date.now();
+      if (await run(() => SB.upsert('podcasts', { key: p.key, data }), 'Podcast saved. It’s live on the website.')){ D.pod[p.key] = data; sel = p.key; render(); }
+    });
+    $('eUndo')?.addEventListener('click', async () => { if (await run(() => SB.remove('podcasts', 'key=eq.' + encodeURIComponent(p.key)), 'Edits undone.')){ delete D.pod[p.key]; render(); } });
+    $('eDel')?.addEventListener('click', async ev => { if (!confirmTap(ev.target)) return; if (await run(() => SB.remove('podcasts', 'key=eq.' + encodeURIComponent(p.key)), 'Podcast deleted.')){ delete D.pod[p.key]; sel = null; $('app').classList.remove('editing'); render(); } });
+  }
+
+  // ---------- subscribers & points ----------
+  const newCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c; do { c = '2RW-' + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => A[b % A.length]).join(''); } while (D.members.some(m => m.code === c)); return c; };
+  function edMember(E){
+    const isNew = sel === '__new';
+    const m = isNew ? { code: newCode(), name: '', phone: '', email: '', city: '', plan: plans()[0].name, points: 0, status: 'active', notes: '', ...(prefill || {}) } : D.members.find(x => x.code === sel);
+    const fromReq = isNew && prefill ? prefill.fromReq : null; prefill = null;
+    if (!m){ sel = null; renderEd(); return; }
+    const digits = String(m.phone || '').replace(/\D/g, '');
+    const welcome = `Welcome to 2Raw, ${m.name}! You're on the ${m.plan} plan.\n\nYour member code: *${m.code}*\n\nOpen www.2raw.live, tap You, then enter your code under Membership to see your loyalty points.`;
+    E.innerHTML = `<form class="f" id="ef">${back}<h2>${isNew ? 'Add subscriber' : esc(m.name)}</h2>
+      <p class="hint" style="margin:0">Member code <b style="color:#fff">${esc(m.code)}</b>${m.joined ? ' · joined ' + esc(new Date(m.joined).toLocaleDateString()) : ''}</p>
+      ${field('Full name', 'mN', m.name, 'maxlength="60" required autocomplete="off"')}
+      <div class="two">${field('WhatsApp number', 'mP', m.phone, 'maxlength="20" inputmode="tel" autocomplete="off"')}${field('Email', 'mE', m.email, 'maxlength="80" type="email" autocomplete="off"')}</div>
+      <div class="two">${field('City', 'mC', m.city, 'maxlength="40"')}
+        <label>Plan<select id="mPl">${plans().map(p => `<option value="${esc(p.name)}" ${p.name === m.plan ? 'selected' : ''}>${esc(p.name)} · ${esc(money(p.now))}</option>`).join('')}${plans().some(p => p.name === m.plan) ? '' : `<option selected>${esc(m.plan)}</option>`}</select></label></div>
+      <div><span style="font-size:13px;color:var(--mute);font-weight:600">Loyalty points</span>
+        <div class="pts" id="pts"><input type="number" id="mPts" min="0" value="${Math.round(+m.points || 0)}" aria-label="Loyalty points" inputmode="numeric">
+        ${[-100, -10, 10, 50, 100, 500].map(d => `<button type="button" class="btn g" data-d="${d}">${d > 0 ? '+' : ''}${d}</button>`).join('')}</div></div>
+      <label>Status<select id="mS"><option value="active" ${m.status !== 'paused' ? 'selected' : ''}>Active</option><option value="paused" ${m.status === 'paused' ? 'selected' : ''}>Paused</option></select></label>
+      <label>Notes (only admins see these)<textarea id="mNo" maxlength="1000">${esc(m.notes || '')}</textarea></label>
+      <div class="acts"><button class="btn">${isNew ? 'Add subscriber' : 'Save changes'}</button>
+        ${!isNew && digits.length >= 7 ? `<a class="btn w" href="https://wa.me/${digits}?text=${encodeURIComponent(welcome)}" target="_blank" rel="noopener">Send code on WhatsApp</a>` : ''}
+        ${!isNew ? '<button type="button" class="btn g" id="mMsg">Message in app</button><button type="button" class="btn d" id="eDel">Remove</button>' : ''}</div></form>`;
+    $('pts').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) $('mPts').value = Math.max(0, (+$('mPts').value || 0) + +b.dataset.d); });
+    $('ef').addEventListener('submit', async e => { e.preventDefault();
+      const nm = $('mN').value.trim(); if (!nm){ st('Please add the subscriber’s name.', true); $('mN').focus(); return; }
+      const row = { code: m.code, name: nm, phone: $('mP').value.trim() || null, email: $('mE').value.trim() || null, city: $('mC').value.trim() || null, plan: $('mPl').value,
+        points: Math.max(0, Math.round(+$('mPts').value || 0)), status: $('mS').value, notes: $('mNo').value.trim() || null };
+      if (await run(() => SB.upsert('members', row), isNew ? 'Subscriber added. Send them their code on WhatsApp.' : 'Subscriber saved.')){
+        if (fromReq){ try { await SB.remove('requests', 'id=eq.' + fromReq); D.requests = D.requests.filter(r => r.id !== fromReq); $('reqN').textContent = D.requests.length || ''; } catch(err){} }
+        const i = D.members.findIndex(x => x.code === m.code), merged = { ...m, ...row, joined: m.joined || new Date().toISOString() };
+        if (i >= 0) D.members[i] = merged; else D.members.push(merged);
+        D.members.sort((a, b) => a.name.localeCompare(b.name)); sel = m.code; render();
+      }
+    });
+    $('mMsg')?.addEventListener('click', () => { prefill = { to: m.code }; tab = 'messages'; sel = '__new'; [...$('tabs').children].forEach(x => x.dataset.t === 'messages' ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); render(); });
+    $('eDel')?.addEventListener('click', async ev => { if (!confirmTap(ev.target)) return; if (await run(() => SB.remove('members', 'code=eq.' + encodeURIComponent(m.code)), 'Subscriber removed.')){ D.members = D.members.filter(x => x.code !== m.code); D.messages = D.messages.filter(g => g.to_code !== m.code); sel = null; $('app').classList.remove('editing'); render(); } });
+  }
+
+  // ---------- messages ----------
+  function edMessage(E){
+    if (sel !== '__new'){
+      const g = D.messages.find(x => x.id === sel); if (!g){ sel = null; renderEd(); return; }
+      E.innerHTML = `<div class="f">${back}<h2>${esc(g.title)}</h2><p class="hint" style="margin:0">${esc(audLabel(g))} · ${esc(new Date(g.created_at).toLocaleString())}${g.notify ? ' · sent as a notification' : ''}</p>
+        <p style="white-space:pre-wrap;margin:0;line-height:1.6">${esc(g.body)}</p>
+        <div class="acts"><button class="btn d" id="eDel">Delete for everyone</button></div></div>`;
+      $('eDel').addEventListener('click', async ev => { if (!confirmTap(ev.target)) return; if (await run(() => SB.remove('messages', 'id=eq.' + encodeURIComponent(g.id)), 'Message deleted.')){ D.messages = D.messages.filter(x => x.id !== g.id); sel = null; $('app').classList.remove('editing'); render(); } });
+      return;
+    }
+    const pf = prefill || {}; prefill = null;
+    E.innerHTML = `<form class="f" id="ef">${back}<h2>New message</h2>
+      <label>Send to<select id="gA"><option value="all">Everyone</option>${plans().map(p => `<option value="plan:${esc(p.name)}">${esc(p.name)} subscribers</option>`).join('')}<option value="one" ${pf.to ? 'selected' : ''}>One subscriber</option></select></label>
+      <label id="gOL" ${pf.to ? '' : 'hidden'}>Subscriber<select id="gO">${D.members.length ? D.members.map(m => `<option value="${esc(m.code)}" ${m.code === pf.to ? 'selected' : ''}>${esc(m.name)} · ${esc(m.plan)}</option>`).join('') : '<option value="">No subscribers yet</option>'}</select></label>
+      ${field('Title', 'gT2', '', 'maxlength="80" required placeholder="e.g. Free entry this Friday"')}
+      <label>Message<textarea id="gB" class="big" maxlength="1500" placeholder="Write your message"></textarea></label>
+      <label class="chk"><input type="checkbox" id="gN" checked> Pop up as a phone notification</label>
+      <p class="hint">It appears under Messages on the You page, with a red badge on the You icon. Plan and one-person messages reach subscribers who linked their member code. Pop-ups reach people who turned on notifications while the 2Raw app or site is open.</p>
+      <div class="acts"><button class="btn">Send message</button></div></form>`;
+    $('gA').addEventListener('change', () => { $('gOL').hidden = $('gA').value !== 'one'; });
+    $('ef').addEventListener('submit', async e => { e.preventDefault();
+      const title = $('gT2').value.trim(), body = $('gB').value.trim(); if (!title || !body){ st('Please add a title and a message.', true); return; }
+      const a = $('gA').value, row = { title, body, notify: $('gN').checked, audience: 'all', to_code: null };
+      if (a === 'one'){ if (!$('gO').value){ st('Pick a subscriber first.', true); return; } row.to_code = $('gO').value; row.audience = 'one'; }
+      else if (a !== 'all') row.audience = a.slice(5);
+      row.id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      if (await run(() => SB.insert('messages', row), 'Message sent.')){ D.messages.unshift({ ...row, created_at: new Date().toISOString() }); sel = row.id; render(); }
+    });
+  }
+
+  // ---------- requests ----------
+  function edRequest(E){
+    const r = D.requests.find(x => x.id === sel); if (!r){ sel = null; renderEd(); return; }
+    const d = String(r.phone || '').replace(/\D/g, '');
+    E.innerHTML = `<div class="f">${back}<h2>${esc(r.name)}</h2><p class="hint" style="margin:0">${esc(r.plan)}${r.price ? ' · ' + esc(r.price) : ''}</p>
+      <p style="margin:0;line-height:1.8">WhatsApp: ${esc(r.phone)}<br>Email: ${esc(r.email || '—')}<br>City: ${esc(r.city || '—')}<br>Sent: ${esc(new Date(r.created_at).toLocaleString())}</p>
+      <div class="acts"><button class="btn" id="rAdd">Add as subscriber</button>${d.length >= 7 ? `<a class="btn w" href="https://wa.me/${d}" target="_blank" rel="noopener">Message on WhatsApp</a>` : ''}<button class="btn d" id="eDel">Dismiss</button></div></div>`;
+    $('rAdd').onclick = () => { prefill = { name: r.name, phone: r.phone, email: r.email || '', city: r.city || '', plan: plans().some(p => p.name === r.plan) ? r.plan : plans()[0].name, fromReq: r.id };
+      tab = 'members'; sel = '__new'; [...$('tabs').children].forEach(x => x.dataset.t === 'members' ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); render(); };
+    $('eDel').addEventListener('click', async ev => { if (!confirmTap(ev.target)) return; if (await run(() => SB.remove('requests', 'id=eq.' + r.id), 'Request dismissed.')){ D.requests = D.requests.filter(x => x.id !== r.id); $('reqN').textContent = D.requests.length || ''; sel = null; $('app').classList.remove('editing'); render(); } });
+  }
+
+  // ---------- plans ----------
+  function edPlan(E){
+    const i = +sel, all = plans(), p = all[i]; if (!p){ sel = null; renderEd(); return; }
+    E.innerHTML = `<form class="f" id="ef">${back}<h2>Plan ${i + 1}</h2>
+      ${field('Plan name', 'tN', p.name, 'maxlength="40" required')}
+      <div class="two">${field('Normal price ($ per month)', 'tW', p.was, 'type="number" min="0" inputmode="decimal"')}${field('Discounted price ($ per month, 0 = free)', 'tNw', p.now, 'type="number" min="0" inputmode="decimal"')}</div>
+      <label>Benefits (one per line)<textarea id="tP" class="big">${esc(p.perks.join('\n'))}</textarea></label>
+      <p class="hint">Renaming a plan doesn’t change existing subscribers. Update them under Subscribers &amp; points.</p>
+      <div class="acts"><button class="btn">Save and publish</button></div></form>`;
+    $('ef').addEventListener('submit', async e => { e.preventDefault();
+      all[i] = { name: $('tN').value.trim() || p.name, was: Math.max(0, +$('tW').value || 0), now: Math.max(0, +$('tNw').value || 0), perks: $('tP').value.split('\n').map(x => x.trim()).filter(Boolean) };
+      if (await run(() => SB.upsert('settings', { key: 'tiers', data: { plans: all } }), 'Plans saved. The website shows the new prices and benefits.')){ D.plans = all; render(); }
+    });
+  }
+
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('app').classList.contains('editing')){ sel = null; $('app').classList.remove('editing'); render(); } });
+
+  // ---------- start ----------
+  (async () => {
+    if (!window.SB) return;
+    const link = SB.fromLink();
+    if (link && link.error){ gMsg(link.error, true); return; }
+    if (link && link.type === 'recovery'){ gateMode('reset'); return; }
+    if (SB.session){ gMsg('Signing you in…'); await enter(); if ($('app').hidden && !$('gM').classList.contains('err')) gMsg(''); }
+  })();
+}
+</script>
+</body>
+</html>
