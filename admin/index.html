@@ -183,7 +183,15 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
 
   async function enter(){
     let ok = false;
-    try { await SB.user(); ok = await SB.rpc('is_admin'); } catch(e){ gMsg('Could not reach the database. Check your connection and try again.', true); return; }
+    try { await SB.user(); ok = await SB.rpc('is_admin'); }
+    catch(e){
+      const m = String(e.message || ''), st = e.status || 0;
+      gMsg(st === 404 || /is_admin|schema cache|does not exist/i.test(m) ? 'Signed in, but the database setup hasn’t been run yet. Run the setup SQL in Supabase, then sign in again.'
+        : st === 401 || st === 403 ? 'Your session has expired. Please sign in again.'
+        : !navigator.onLine ? 'You seem to be offline. Check your connection and try again.'
+        : 'The database replied: ' + (m || 'unknown error') + '. Please try again.', true);
+      await SB.signOut(); return;
+    }
     if (!ok){ gMsg('Signed in as ' + SB.email + ', but this email isn’t on the 2Raw admin list.', true); await SB.signOut(); return; }
     $('gate').hidden = true; $('app').hidden = false; $('who').textContent = SB.email;
     loadAll();
