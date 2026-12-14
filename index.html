@@ -733,7 +733,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     <form class="subf" id="auF" novalidate>
       <label id="auNameL">Your name<input id="auName" maxlength="40" autocomplete="name"></label>
       <label>Email<input id="auEmail" type="email" maxlength="80" autocomplete="email" inputmode="email"></label>
-      <label id="auPwL">Password (at least 8 characters)<input id="auPw" type="password" minlength="8" autocomplete="new-password"></label>
+      <label id="auPwL"><span id="auPwT">Password</span><input id="auPw" type="password" minlength="8" autocomplete="new-password"></label>
       <button class="subsend" id="auGo" style="border:0;cursor:pointer;font:inherit;font-weight:800;background:linear-gradient(180deg,#ff3b3b,#b5050f)">Create account</button>
     </form>
     <p class="shs" id="auMsg" role="status" aria-live="polite"></p>
@@ -863,6 +863,14 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   $('dhead').addEventListener('pointerup', e => { if (y0 === null) return; const d = e.clientY - y0; y0 = null; $('drawer').style.transition = ''; $('drawer').style.transform = ''; if (d > 90) closeDrawer(); });
 
   function show(id, animate){
+    if (id === 'you' && window.SB && !window.claude && !SB.session){
+      // not logged in: show the login pop-up instead of the dashboard
+      history.replaceState(null, '', location.pathname + location.search + (G.lastView && G.lastView !== 'you' ? '#' + G.lastView : ''));
+      setTimeout(() => openAuth('in'), 0);
+      if (G.lastView) return;
+      id = 'home';
+    }
+    G.lastView = id;
     const i = Math.max(0, views.findIndex(v => v.id === id));
     const v = views[i];
     if (v.id === 'you' || v.id === 'library' || v.id === 'news'){
@@ -2128,7 +2136,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     authMode = m;
     $('auT').textContent = { new: 'Create your 2Raw account', in: 'Log in to 2Raw', forgot: 'Reset your password' }[m];
     $('auP').textContent = { new: 'Get 100 welcome points, then earn points every time you listen for more than a minute.', in: 'Welcome back. Your points, history and scores are waiting.', forgot: 'We’ll email you a link to choose a new password.' }[m];
-    $('auNameL').hidden = m !== 'new'; $('auPwL').hidden = m === 'forgot';
+    $('auNameL').hidden = m !== 'new'; $('auPwL').hidden = m === 'forgot'; $('auPwT').textContent = m === 'new' ? 'Choose a password (at least 8 characters)' : 'Password';
     $('auGo').textContent = { new: 'Create account', in: 'Log in', forgot: 'Send reset link' }[m];
     $('auPw').autocomplete = m === 'new' ? 'new-password' : 'current-password';
     $('auSwap').textContent = m === 'new' ? 'Already have an account? Log in' : 'New here? Create an account';
@@ -2166,11 +2174,14 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     } finally { $('auGo').disabled = false; }
   });
   async function afterLogin(isNew){
-    $('auPw').value = ''; closeAuth();
+    $('auPw').value = '';
+    let admin = false; try { admin = !!(await SB.rpc('is_admin')); } catch(e){}
+    if (admin){ auMsg('Welcome back. Opening the 2Raw back end…'); location.href = 'admin/'; return; }
+    closeAuth();
     await fetchDash();
     try { const c = await SB.rpc('daily_checkin'); if (c && c.points > 0) loadDash(); } catch(e){}
     if (acct) toast(isNew ? 'Welcome to 2Raw!' : 'Welcome back, ' + acct.name.split(' ')[0], isNew ? '100 welcome points are on your card.' : acct.balance.toLocaleString() + ' points on your card.');
-    if (location.hash !== '#you') location.hash = 'you';
+    if (location.hash !== '#you') location.hash = 'you'; else show('you');
   }
   $('acctOutBtn').addEventListener('click', async () => { flushPlay(); await SB.signOut(); setAcct(null); toast('Logged out', 'See you soon.'); });
   $('pwForm')?.addEventListener('submit', async e => {
@@ -2197,6 +2208,12 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('authm').classList.contains('on')){ closeAuth(); e.stopImmediatePropagation(); } }, true);
 
   G.acctReady = true;
+  if (HOSTED){
+    $('admOpen').addEventListener('click', e => { if (!window.claude){ e.stopImmediatePropagation(); location.href = 'admin/'; } }, true);
+    const checkAdmin = async () => { if (!SB.session){ $('admOpen').hidden = true; return; } try { $('admOpen').hidden = !(await SB.rpc('is_admin')); } catch(e){} };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAdmin(); });
+    setTimeout(checkAdmin, 600);
+  }
   if (HOSTED){
     const link = SB.fromLink();
     (async () => {
