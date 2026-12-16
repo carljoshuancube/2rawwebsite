@@ -58,7 +58,7 @@
     },
     select(table, query = '') { return call(`/rest/v1/${table}?${query}`); },
     upsert(table, row) { return call(`/rest/v1/${table}`, { method: 'POST', body: row, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); },
-    insert(table, row, auth = true) { return call(`/rest/v1/${table}`, { method: 'POST', body: row, headers: { Prefer: 'return=minimal' }, auth }); },
+    insert(table, row, auth = true, keepalive = false) { return call(`/rest/v1/${table}`, { method: 'POST', body: row, headers: { Prefer: 'return=minimal' }, auth, keepalive }); },
     remove(table, match) { return call(`/rest/v1/${table}?${match}`, { method: 'DELETE' }); },
     rpc(fn, args = {}, auth = true, keepalive = false) { return call(`/rest/v1/rpc/${fn}`, { method: 'POST', body: args, auth, keepalive }); },
     async upload(path, file) {

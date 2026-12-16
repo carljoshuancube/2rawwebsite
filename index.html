@@ -810,6 +810,44 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   const root = document.documentElement;
   const store = { get(k,d){ try{ const v=localStorage.getItem('2raw-'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
                   set(k,v){ try{ localStorage.setItem('2raw-'+k, JSON.stringify(v)); }catch(e){} } };
+
+  // ================= Analytics: first-party, stored in the 2Raw database (website only) =================
+  const AN = (() => {
+    const off = { track(){}, flush(){} };
+    if (!window.SB || window.claude) return off;
+    const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(14)), b => (b % 36).toString(36)).join('');
+    let vid = store.get('vid', ''); if (!/^[a-z0-9]{8,32}$/.test(vid)){ vid = rid(); store.set('vid', vid); }
+    let sess = null;
+    try { const s = JSON.parse(sessionStorage.getItem('2raw-sess') || 'null'); if (s && Date.now() - s.t < 30 * 60000 && /^[a-z0-9]{8,32}$/.test(s.id)) sess = s.id; } catch(e){}
+    if (!sess) sess = rid();
+    const touch = () => { try { sessionStorage.setItem('2raw-sess', JSON.stringify({ id: sess, t: Date.now() })); } catch(e){} };
+    const w = innerWidth, coarse = matchMedia('(pointer: coarse)').matches;
+    const device = coarse && w >= 700 ? 'tablet' : coarse ? 'mobile' : 'desktop';
+    let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
+    const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const ref = (() => {
+      const p = new URLSearchParams(location.search), src = p.get('utm_source') || (p.get('source') !== 'app' ? p.get('source') : null);
+      if (src) return src.toLowerCase().slice(0, 80);
+      try {
+        const host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+        if (!host || host === location.hostname) return null;
+        return (/whatsapp|wa\.me/.test(host) ? 'whatsapp' : /facebook|fb\.|messenger/.test(host) ? 'facebook' : /instagram/.test(host) ? 'instagram' : /google\./.test(host) ? 'google'
+          : /(^|\.)t\.co$|twitter|(^|\.)x\.com$/.test(host) ? 'x / twitter' : /tiktok/.test(host) ? 'tiktok' : /linkedin|lnkd/.test(host) ? 'linkedin' : host).slice(0, 80);
+      } catch(e){ return null; }
+    })();
+    let q = [], tm = null;
+    function flush(keepalive){ clearTimeout(tm); if (!q.length) return; const batch = q; q = []; SB.insert('events', batch, false, keepalive).catch(() => {}); }
+    function track(type, item, title, value){
+      touch();
+      q.push({ visitor: vid, session: sess, type, item: item == null ? null : String(item).slice(0, 60), title: title == null ? null : String(title).slice(0, 160),
+        value: value == null ? null : Math.max(0, Math.min(21600, Math.round(value))), device, referrer: type === 'page_view' ? ref : null, tz: tz.slice(0, 40) || null, app });
+      clearTimeout(tm); tm = setTimeout(flush, q.length >= 15 ? 0 : 4000);
+    }
+    addEventListener('pagehide', () => flush(true));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flush(true); });
+    track('page_view');
+    return { track, flush };
+  })();
   const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let points = store.get('points', 4820), name = store.get('name', 'Tariro Moyo'), member = null, acct = null;
   const tiers = [{n:'Bronze',at:0,c:'bronze'},{n:'Silver',at:1000,c:'silver'},{n:'Gold',at:5000,c:'gold'},{n:'Platinum',at:15000,c:'platinum'},{n:'Raw Legend',at:40000,c:'legend'}];
@@ -870,6 +908,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
       if (G.lastView) return;
       id = 'home';
     }
+    if (G.lastView !== id) AN.track('section', id);
     G.lastView = id;
     const i = Math.max(0, views.findIndex(v => v.id === id));
     const v = views[i];
@@ -1077,9 +1116,9 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     if (ship) draw();
     G.raf = requestAnimationFrame(loop);
   }
-  function gStart(){ if (!live) $('logoBtn').click(); gReset(); $('gPanel').hidden = true; G.running = true; G.paused = false; G.startedAt = new Date().toISOString(); G.bossBeat = false; G.logged = false; }
+  function gStart(){ if (!live) $('logoBtn').click(); gReset(); $('gPanel').hidden = true; G.running = true; G.paused = false; G.startedAt = new Date().toISOString(); G.bossBeat = false; G.logged = false; AN.track('game_start'); }
   function gOver(){
-    G.running = false; logGame();
+    G.running = false; logGame(); AN.track('game_end', G.bossBeat ? 'boss' : null, null, score);
     if (score > best){ best = score; store.set('noteBest', best); }
     gHud(); renderNI(); pushScore();
     $('gPanel').hidden = false; $('gFinal').hidden = false;
@@ -1088,7 +1127,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     $('gStart').textContent = 'Play again';
   }
   function gOpen(){ $('game').classList.add('on'); root.classList.add('gaming'); gResize(); if (!ship) gReset(); cancelAnimationFrame(G.raf); lastT = performance.now(); G.raf = requestAnimationFrame(loop); $('gStart').focus(); }
-  function gCloseFn(){ if (G.running) logGame(); $('game').classList.remove('on'); root.classList.remove('gaming'); G.running = false; cancelAnimationFrame(G.raf); $('gPanel').hidden = false; $('gameBtn').focus(); }
+  function gCloseFn(){ if (G.running){ logGame(); if (score > 0) AN.track('game_end', G.bossBeat ? 'boss' : null, null, score); } $('game').classList.remove('on'); root.classList.remove('gaming'); G.running = false; cancelAnimationFrame(G.raf); $('gPanel').hidden = false; $('gameBtn').focus(); }
   $('gameBtn').addEventListener('click', () => $('game').classList.contains('on') ? gCloseFn() : gOpen());
   $('gClose').addEventListener('click', gCloseFn);
   $('gStart').addEventListener('click', gStart);
@@ -1150,6 +1189,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   function openPlayer(i){ return playPod(i, true); }
   async function playPod(i, showIt){
     const p = pods[i];
+    if (p) AN.track('podcast_play', 'podcast:' + (p.key || 'p' + i), p.t);
     miniHidden = false;
     $('plImg').src = p.img; $('plT').textContent = p.t; $('plCat').textContent = p.c;
     $('plMeta').textContent = p.m + ' min episode · demo audio';
@@ -1243,7 +1283,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   $('ncar').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') ncarStep(-1); if (e.key === 'ArrowRight') ncarStep(1); });
   let storyCur = -1, readerOpen = false;
   function openStory(i){
-    const n = news[i]; storyCur = i;
+    const n = news[i]; storyCur = i; if (n) AN.track('story_open', 'news:' + (n.key || 'n' + i), n.t);
     $('rImg').src = n.img; $('rImg').style.objectPosition = n.pos || ''; $('rCat').textContent = n.sec; $('rT').textContent = n.t; $('rMeta').textContent = n.r + ' min read · ' + byline(n);
     $('rBody').innerHTML = `<p class="lede">${esc(n.lede)}</p>` + n.body.map(p => `<p>${esc(p)}</p>`).join('') + `<p class="smp">${esc(n.sample ? SAMPLE : 'Source: ' + n.src + '.' + (n.credit ? ' Photo via ' + n.credit + '.' : '') + ' Summary prepared by the 2Raw newsroom.')}</p>`;
     $('rSave').classList.toggle('on', isSaved(i)); $('rSave').setAttribute('aria-pressed', isSaved(i));
@@ -1384,12 +1424,12 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     catch(e){ $('shS').textContent = shareText ? 'Copy failed. Press and hold the text to copy it.' : 'Copy failed. The address is www.2raw.live'; }
   });
   const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  function shareStory(i){ const n = news[i]; openShare({ img: n.img, cat: n.sec, title: n.t, extract: n.lede, fx: n.fx }, `2raw-news-${slug(n.t)}.jpg`); }
-  function sharePod(i){ const p = pods[i]; openShare({ img: p.img, cat: p.c, title: p.t, extract: `${p.m} min episode · ${p.c} · 2Raw Podcasts`, listening: true }, `2raw-listening-${slug(p.t)}.jpg`); }
+  function shareStory(i){ const n = news[i]; AN.track('share', 'news:' + (n.key || 'n' + i), n.t); openShare({ img: n.img, cat: n.sec, title: n.t, extract: n.lede, fx: n.fx }, `2raw-news-${slug(n.t)}.jpg`); }
+  function sharePod(i){ const p = pods[i]; AN.track('share', 'podcast:' + (p.key || 'p' + i), p.t); openShare({ img: p.img, cat: p.c, title: p.t, extract: `${p.m} min episode · ${p.c} · 2Raw Podcasts`, listening: true }, `2raw-listening-${slug(p.t)}.jpg`); }
   $('rShare').addEventListener('click', () => shareStory(storyCur));
   // WhatsApp: heading in bold capitals, body in sentence case, then the web address
   const waTextFor = n => `*${n.t.toUpperCase()}*\n\n${n.lede}\n\nwww.2raw.live`;
-  function waStory(i){ const n = news[i]; openShare({ img: n.img, cat: n.sec, title: n.t, extract: n.lede, fx: n.fx }, `2raw-news-${slug(n.t)}.jpg`, waTextFor(n)); }
+  function waStory(i){ const n = news[i]; AN.track('whatsapp', 'news:' + (n.key || 'n' + i), n.t); openShare({ img: n.img, cat: n.sec, title: n.t, extract: n.lede, fx: n.fx }, `2raw-news-${slug(n.t)}.jpg`, waTextFor(n)); }
   $('rWa').addEventListener('click', () => waStory(storyCur));
   $('plShare').addEventListener('click', () => sharePod(podCur));
 
@@ -1461,6 +1501,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   }, 5000);
 
   function setLive(on){
+    if (on && !live) AN.track('radio_play', 'radio:live', '2Raw Live');
     live = on;
     $('onair').classList.toggle('live', on);
     $('cueWrap').classList.toggle('live', on);
@@ -1573,7 +1614,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   const subOk = () => $('sfName').value.trim().length > 1 && $('sfPhone').value.replace(/\D/g, '').length >= 7;
   function paintSub(){ $('subSend').href = `https://wa.me/${WA_NUM}?text=` + encodeURIComponent(subText()); $('subSend').setAttribute('aria-disabled', !subOk()); }
   function openSub(i){
-    subPlan = i; const p = CMS.plans[i];
+    subPlan = i; const p = CMS.plans[i]; AN.track('plan_click', p.name);
     $('subT').textContent = 'Join ' + p.name; $('subP').textContent = priceTxt(p);
     if (!$('sfName').value && name) $('sfName').value = member ? member.name : '';
     $('subS').textContent = 'Your details go to the 2Raw team on WhatsApp. We add you as a subscriber once your plan is confirmed.';
@@ -1588,6 +1629,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     if (!subOk()){ e.preventDefault(); $('subS').textContent = 'Please add your name and WhatsApp number first.'; ($('sfName').value.trim() ? $('sfPhone') : $('sfName')).focus(); return; }
     paintSub();
     $('subS').textContent = 'Opening WhatsApp. Press send there and the 2Raw team will confirm your plan.';
+    AN.track('plan_request', CMS.plans[subPlan].name);
     saveRequest();
   });
   async function saveRequest(){
@@ -1911,7 +1953,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     $('notifOn').hidden = !ok || Notification.permission === 'granted' || Notification.permission === 'denied';
   }
   $('notifOn').addEventListener('click', async () => {
-    try { const p = await Notification.requestPermission(); if (p === 'granted'){ toast('Notifications on', 'We’ll let you know about new messages and points.'); } } catch(e){}
+    try { const p = await Notification.requestPermission(); if (p === 'granted'){ AN.track('notify_on'); toast('Notifications on', 'We’ll let you know about new messages and points.'); } } catch(e){}
     paintNotifBtn();
   });
   // install as an app
@@ -1930,7 +1972,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch(e){} deferredInstall = null; hideInstall(false); paintInstall();
   }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; paintInstall(); if ($('intro') && !document.body.contains($('intro'))) maybeInstallBanner(); });
-  addEventListener('appinstalled', () => { deferredInstall = null; hideInstall(false); paintInstall(); toast('2Raw is installed', 'Open it from your home screen any time.'); });
+  addEventListener('appinstalled', () => { AN.track('install'); deferredInstall = null; hideInstall(false); paintInstall(); toast('2Raw is installed', 'Open it from your home screen any time.'); });
   $('instGo').addEventListener('click', doInstall); $('instMenu').addEventListener('click', doInstall);
   $('instX').addEventListener('click', () => hideInstall(true));
   $('enterBtn').addEventListener('click', () => setTimeout(maybeInstallBanner, 3500));
@@ -2102,13 +2144,16 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   podAudio.addEventListener('ended', () => { if (PT.cur && PT.cur.kind === 'podcast') PT.cur.done = true; });
   function flushPlay(keepalive){
     const c = PT.cur; PT.cur = null;
-    if (!c || !acct || c.secs < 30) return;
+    if (!c || c.secs < 10) return;
+    AN.track('listen', c.kind + ':' + c.item, c.title, c.secs);
+    if (keepalive) AN.flush(true);
+    if (!acct || c.secs < 30) return;
     SB.rpc('log_play', { p_kind: c.kind, p_item: c.item, p_title: c.title, p_seconds: Math.round(c.secs), p_started: c.started, p_complete: !!(c.done || c.frac >= .9) }, true, keepalive)
       .then(r => { if (r && r.points > 0 && !keepalive) toast(`+${r.points} points`, `${c.title} · ${fmtMins(r.seconds)}`); loadDash(); })
       .catch(() => {});
   }
   setInterval(() => {
-    if (!HOSTED || !acct){ PT.cur = null; return; }
+    if (!HOSTED){ PT.cur = null; return; }
     const np = nowPlaying(), c = PT.cur, t = Date.now();
     if (np && c && np.kind === c.kind && np.item === c.item){
       c.secs += Math.min(65, (t - c.last) / 1000); c.last = t; PT.idle = 0;
@@ -2174,6 +2219,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     } finally { $('auGo').disabled = false; }
   });
   async function afterLogin(isNew){
+    AN.track(isNew ? 'signup' : 'login');
     $('auPw').value = '';
     let admin = false; try { admin = !!(await SB.rpc('is_admin')); } catch(e){}
     if (admin){ auMsg('Welcome back. Opening the 2Raw back end…'); location.href = 'admin/'; return; }

@@ -83,6 +83,46 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
 .status{margin:0;padding:9px 16px;font-size:13px;color:var(--gold);min-height:36px;border-top:1px solid var(--line);background:var(--panel)}
 .status.err{color:#ff8a8a}
 .back{display:none}
+
+/* analytics */
+.app.full .body{grid-template-columns:1fr}.app.full .list{display:none}.app.full .ed{display:block;padding:18px clamp(14px,3vw,28px) 60px}
+.an{display:grid;gap:18px;max-width:1200px}
+.anbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.anbar h2{margin:0;font-size:22px;margin-right:auto}
+.livepill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.livepill i{width:8px;height:8px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.25)}
+.rng{display:flex;gap:4px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:3px}
+.rng button{min-height:36px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--mute);font-weight:700;cursor:pointer}
+.rng button[aria-pressed=true]{background:var(--red);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(255,255,255,.03);display:grid;gap:4px}
+.kpi span{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.02em}
+.kpi b{font-size:26px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi small{font-size:12px;color:var(--mute)}
+.kpi small.up{color:#7fe0a5}.kpi small.down{color:#ff9a9a}
+.ancards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.ancard{border:1px solid var(--line);border-radius:18px;padding:16px;background:rgba(255,255,255,.025);display:grid;gap:10px;align-content:start;min-width:0}
+.ancard h3{margin:0;font-size:15px}.ancard p.sub{margin:-6px 0 0;font-size:12px;color:var(--mute)}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid{stroke:rgba(255,255,255,.08);stroke-width:1}
+.chart .ax{fill:var(--mute);font-size:11px;font-family:inherit}
+.chart .bar{fill:#e50914}
+.chart .hit{fill:transparent;cursor:default}
+.chart g.b:hover .bar,.chart g.b:focus .bar{fill:#ff4d4d}
+.chart g.b:focus{outline:none}.chart g.b:focus-visible .hit{stroke:var(--gold);stroke-width:2}
+.tbl{font-size:13px;color:var(--mute)}.tbl summary{cursor:pointer;min-height:28px}
+.tbl table{width:100%;border-collapse:collapse;margin-top:6px}.tbl td,.tbl th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}.tbl td:last-child,.tbl th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rank li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;align-items:center}
+.rank li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank li .vl{font-weight:700;font-variant-numeric:tabular-nums;color:#fff;text-align:right}
+.rank li .vl small{color:var(--mute);font-weight:600;margin-left:6px}
+.rank li .tr{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.rank li .tr i{display:block;height:100%;border-radius:3px;background:#e50914}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.mini div{display:grid;gap:2px}.mini b{font-size:20px;font-variant-numeric:tabular-nums}.mini span{font-size:12px;color:var(--mute)}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#1d1012;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:7px 10px;font-size:13px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap;transform:translate(-50%,calc(-100% - 10px))}
+#tip b{display:block;font-size:12px;color:var(--mute);font-weight:600}
 @media(max-width:780px){
   .body{grid-template-columns:1fr}.list{border-right:0}
   .ed{display:none}.app.editing .ed{display:block}.app.editing .list{display:none}
@@ -124,7 +164,8 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
     <a class="btn g" href="../" target="_blank" rel="noopener">View site</a>
     <button class="btn g" id="out">Sign out</button>
     <nav class="tabs" id="tabs" aria-label="Sections">
-      <button data-t="articles" aria-current="page">Articles</button>
+      <button data-t="analytics" aria-current="page">Analytics</button>
+      <button data-t="articles">Articles</button>
       <button data-t="podcasts">Podcasts</button>
       <button data-t="listeners">Listeners</button>
       <button data-t="members">Subscribers &amp; points</button>
@@ -136,6 +177,7 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
   <div class="body"><section class="list" id="list" aria-label="Items"></section><section class="ed" id="ed" aria-label="Editor"></section></div>
   <p class="status" id="st" role="status" aria-live="polite"></p>
 </div>
+<div id="tip" role="tooltip" hidden></div>
 
 <script src="../data/content.js"></script>
 <script src="../js/config.js"></script>
@@ -214,6 +256,7 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
       $('reqN').textContent = D.requests.length || '';
       st(''); render();
     } catch(e){ st('Could not load: ' + e.message, true); }
+    loadAnalytics();
   }
   const plans = () => (D.plans || BASE.plans).map(p => ({ ...p, perks: [...(p.perks || [])] }));
   const money = n => +n === 0 ? 'Free' : '$' + n;
@@ -236,11 +279,11 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
   const imgSrc = s => !s ? '../img/logo.jpg' : /^https:\/\//.test(s) ? s : '../' + s;
 
   // ---------- layout ----------
-  let tab = 'articles', sel = null, q = '', prefill = null;
+  let tab = 'analytics', sel = null, q = '', prefill = null;
   const st = (t, err) => { $('st').textContent = t; $('st').className = 'status' + (err ? ' err' : ''); };
   $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; setTab(b.dataset.t); });
   function setTab(t){ tab = t; sel = null; q = ''; [...$('tabs').children].forEach(x => x.dataset.t === t ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); $('app').classList.remove('editing'); render(); }
-  function render(){ renderList(); renderEd(); }
+  function render(){ $('app').classList.toggle('full', tab === 'analytics'); if (tab === 'analytics'){ renderAnalytics(); return; } renderList(); renderEd(); }
   const hit = s => !q || String(s).toLowerCase().includes(q.toLowerCase());
   const head = (ph, nl) => `<div class="atop"><label class="sr" for="q">${ph}</label><input id="q" placeholder="${ph}" value="${esc(q)}">${nl ? `<button class="btn" data-new="1">${nl}</button>` : ''}</div>`;
   function renderList(){
@@ -513,6 +556,102 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
   }
 
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('app').classList.contains('editing')){ sel = null; $('app').classList.remove('editing'); render(); } });
+
+
+  // ---------- analytics ----------
+  const AS = { days: 7, data: null, loading: false, err: '' };
+  const SECT = { home: 'Home', news: 'News', library: 'Podcasts', you: 'You page', radio: 'Radio' };
+  const KIND = { radio: 'Live radio', podcast: 'Podcasts', news: 'News voice-overs' };
+  const nf = n => (+n || 0).toLocaleString();
+  const pl = (n, w) => `${nf(n)} ${w}${+n === 1 ? '' : 's'}`;
+  const hm = s => { s = Math.round(+s || 0); const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h.toLocaleString()} h ${m} min` : s >= 60 ? `${m} min` : `${s} s`; };
+  const delta = (now, prev) => { now = +now || 0; prev = +prev || 0; if (!prev) return now ? '<small class="up">▲ new this period</small>' : '<small>No change</small>';
+    const p = Math.round((now - prev) / prev * 100); return p === 0 ? '<small>Same as before</small>' : `<small class="${p > 0 ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}% vs previous ${AS.days === 1 ? 'day' : AS.days + ' days'}</small>`; };
+  async function loadAnalytics(){
+    AS.loading = true; if (tab === 'analytics') renderAnalytics();
+    try { AS.data = await SB.rpc('admin_analytics', { p_days: AS.days }); AS.err = ''; }
+    catch(e){ AS.err = (e.status === 404 || /admin_analytics|schema cache|does not exist/i.test(e.message || '')) ? 'setup' : (e.message || 'Could not load analytics.'); }
+    AS.loading = false; if (tab === 'analytics') renderAnalytics();
+  }
+  // single-series bar chart: one measure, one axis, hover/focus tooltips, table view
+  function bars(rows, opt){
+    const W = 640, H = 190, L = 44, R = 6, T = 10, B = 26, n = Math.max(1, rows.length);
+    const raw = Math.max(1, ...rows.map(r => r.v)), mag = Math.pow(10, Math.floor(Math.log10(raw))), steps = [1, 2, 2.5, 5, 10].map(x => x * mag);
+    const step = steps.find(x => x * 4 >= raw) || mag * 10, max = step * 4;
+    const cw = (W - L - R) / n, bw = Math.max(2, Math.min(28, cw * .68)), y = v => T + (H - T - B) * (1 - v / max);
+    const every = Math.ceil(n / (opt.maxLabels || 8));
+    let g = '';
+    for (let i = 0; i <= 4; i++){ const v = step * i, yy = y(v); g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}"/><text class="ax" x="${L - 6}" y="${yy + 4}" text-anchor="end">${esc(opt.axis(v))}</text>`; }
+    rows.forEach((r, i) => {
+      const x = L + cw * i + (cw - bw) / 2, top = y(r.v), h = Math.max(0, H - B - top), rr = Math.min(4, bw / 2, h);
+      const d = h > 0 ? `M${x},${H - B}V${top + rr}Q${x},${top} ${x + rr},${top}H${x + bw - rr}Q${x + bw},${top} ${x + bw},${top + rr}V${H - B}Z` : '';
+      g += `<g class="b" tabindex="0" role="img" aria-label="${esc(r.label + ': ' + opt.fmt(r.v))}" data-tip="${esc(r.label)}|${esc(opt.fmt(r.v))}"><rect class="hit" x="${L + cw * i}" y="${T}" width="${cw}" height="${H - B - T}"/>${d ? `<path class="bar" d="${d}"/>` : ''}</g>`;
+      if (i % every === 0) g += `<text class="ax" x="${L + cw * i + cw / 2}" y="${H - 8}" text-anchor="middle">${esc(r.short || r.label)}</text>`;
+    });
+    return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" aria-label="${esc(opt.title)}">${g}</svg></div>
+      <details class="tbl"><summary>Show as table</summary><table><thead><tr><th>${esc(opt.col1)}</th><th>${esc(opt.col2)}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.label)}</td><td>${esc(opt.fmt(r.v))}</td></tr>`).join('')}</tbody></table></details>`;
+  }
+  function ranked(rows, fmtV, extra){
+    if (!rows.length) return '<p class="empty" style="padding:4px 0">Nothing recorded in this period yet.</p>';
+    const max = Math.max(1, ...rows.map(r => r.v));
+    return `<ol class="rank">${rows.map(r => `<li><span class="nm">${esc(r.k)}</span><span class="vl">${esc(fmtV(r.v))}${extra && r.x != null ? `<small>${esc(extra(r))}</small>` : ''}</span><span class="tr" aria-hidden="true"><i style="width:${Math.max(2, Math.round(r.v / max * 100))}%"></i></span></li>`).join('')}</ol>`;
+  }
+  function renderAnalytics(){
+    const E = $('ed'), d = AS.data;
+    const rng = [[1, 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days']].map(([v, l]) => `<button data-days="${v}" aria-pressed="${AS.days === v}">${l}</button>`).join('');
+    const top = `<div class="anbar"><h2>Analytics</h2>${d ? `<span class="livepill"><i aria-hidden="true"></i>${nf(d.live_now)} on the site now</span>` : ''}<div class="rng" role="group" aria-label="Date range">${rng}</div><button class="btn g" id="anR">Refresh</button></div>`;
+    if (AS.err === 'setup'){ E.innerHTML = `<div class="an">${top}<p class="empty">Analytics needs one more database file. In Supabase, open the SQL Editor and run <b>20261216100000_analytics.sql</b> from pull request #1, then press Refresh.</p></div>`; wireAn(); return; }
+    if (AS.err){ E.innerHTML = `<div class="an">${top}<p class="empty">${esc(AS.err)}</p></div>`; wireAn(); return; }
+    if (!d){ E.innerHTML = `<div class="an">${top}<p class="empty">${AS.loading ? 'Loading analytics…' : ''}</p></div>`; wireAn(); return; }
+    const t = d.totals, p = d.previous;
+    const kpi = (label, val, sub) => `<div class="kpi"><span>${label}</span><b>${val}</b>${sub || '<small>&nbsp;</small>'}</div>`;
+    const days = (d.daily || []).map(r => { const dt = new Date(r.d + 'T12:00:00'); return { label: dt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }), short: AS.days > 14 ? dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : dt.toLocaleDateString(undefined, { weekday: 'short' }), v: +r.visitors, l: +r.listen }; });
+    const hours = (d.hours || []).map(r => ({ label: String(r.h).padStart(2, '0') + ':00', short: String(r.h).padStart(2, '0'), v: Math.round((+r.listen || 0) / 60) }));
+    const tzName = k => String(k || '').split('/').pop().replace(/_/g, ' ');
+    E.innerHTML = `<div class="an">${top}
+      <div class="kpis">
+        ${kpi('Visitors', nf(t.visitors), delta(t.visitors, p.visitors))}
+        ${kpi('Listening time', hm(t.listen_seconds), delta(t.listen_seconds, p.listen_seconds))}
+        ${kpi('Page views', nf(t.page_views), delta(t.page_views, p.page_views))}
+        ${kpi('Average visit', hm(t.avg_session_seconds), `<small>${pl(t.sessions, 'visit')}</small>`)}
+        ${kpi('New accounts', nf(t.signups), delta(t.signups, p.signups))}
+        ${kpi('Plan requests', nf(t.plan_requests), `<small>${pl((d.plans || []).reduce((a, x) => a + (+x.clicks || 0), 0), 'plan click')}</small>`)}
+        ${kpi('Games played', nf(t.games), `<small>${pl(d.game.players, 'player')}</small>`)}
+        ${kpi('Shares', nf(t.shares), `<small>${pl(t.installs, 'app install')}</small>`)}
+      </div>
+      <div class="ancards">
+        <section class="ancard"><h3>Visitors per day</h3><p class="sub">Different people (devices) each day</p>${bars(days.map(r => ({ ...r, v: r.v })), { title: 'Visitors per day', axis: v => nf(v), fmt: v => pl(v, 'visitor'), col1: 'Day', col2: 'Visitors', maxLabels: 8 })}</section>
+        <section class="ancard"><h3>Listening per day</h3><p class="sub">Minutes of radio, podcasts and news voice-overs</p>${bars(days.map(r => ({ ...r, v: Math.round(r.l / 60) })), { title: 'Listening minutes per day', axis: v => nf(v), fmt: v => nf(v) + ' min', col1: 'Day', col2: 'Minutes', maxLabels: 8 })}</section>
+        <section class="ancard"><h3>When people listen</h3><p class="sub">Minutes by hour of day, Harare / Lusaka time</p>${bars(hours, { title: 'Listening by hour', axis: v => nf(v), fmt: v => nf(v) + ' min', col1: 'Hour', col2: 'Minutes', maxLabels: 8 })}</section>
+        <section class="ancard"><h3>Listening by type</h3>${ranked((d.listen_split || []).map(r => ({ k: KIND[r.k] || r.k, v: +r.seconds })), hm)}
+          <h3 style="margin-top:8px">Sections opened</h3>${ranked((d.sections || []).map(r => ({ k: SECT[r.k] || r.k, v: +r.n })), nf)}</section>
+        <section class="ancard"><h3>Top stories</h3><p class="sub">Times opened · voice-over listening</p>${ranked((d.stories || []).map(r => ({ k: r.t || r.k, v: +r.n, x: +r.listen })), v => pl(v, 'open'), r => r.x ? hm(r.x) : '')}</section>
+        <section class="ancard"><h3>Top podcasts</h3><p class="sub">Listening time · plays</p>${ranked((d.podcasts || []).map(r => ({ k: r.t || r.k, v: +r.listen, x: +r.n })), hm, r => pl(r.x, 'play'))}</section>
+        <section class="ancard"><h3>Where visitors come from</h3><p class="sub">First page of each visit; direct visits not shown</p>${ranked((d.referrers || []).map(r => ({ k: r.k, v: +r.n })), v => pl(v, 'visitor'))}
+          <h3 style="margin-top:8px">Visitors' time zones</h3>${ranked((d.places || []).map(r => ({ k: tzName(r.k), v: +r.n })), v => pl(v, 'visitor'))}</section>
+        <section class="ancard"><h3>Devices</h3>${ranked((d.devices || []).map(r => ({ k: r.k[0].toUpperCase() + r.k.slice(1), v: +r.n })), v => pl(v, 'visitor'))}
+          <p class="sub" style="margin:0">${nf(t.app_visitors)} visitor${+t.app_visitors === 1 ? '' : 's'} used the installed 2Raw app</p>
+          <h3 style="margin-top:8px">Subscription plans</h3>${ranked((d.plans || []).map(r => ({ k: r.k, v: +r.clicks, x: +r.requests })), v => pl(v, 'click'), r => nf(r.x) + ' sent')}</section>
+        <section class="ancard"><h3>Note Invaders</h3><div class="mini">
+          <div><b>${nf(d.game.plays)}</b><span>Games</span></div><div><b>${nf(d.game.players)}</b><span>Players</span></div>
+          <div><b>${nf(d.game.avg_score)}</b><span>Average score</span></div><div><b>${nf(d.game.top_score)}</b><span>Top score</span></div>
+          <div><b>${nf(d.game.boss)}</b><span>Mothership beaten</span></div></div></section>
+      </div>
+      <p class="hint" style="margin:0">Counted by the 2Raw website itself and stored in your database: no outside tracking company, no names, emails or IP addresses. A visitor is one device; a visit ends after 30 minutes without activity. Listening counts plays of 10 seconds or more.</p>
+    </div>`;
+    wireAn();
+  }
+  function wireAn(){
+    $('ed').querySelectorAll('[data-days]').forEach(b => b.onclick = () => { AS.days = +b.dataset.days; AS.data = null; loadAnalytics(); });
+    const r = $('anR'); if (r) r.onclick = loadAnalytics;
+  }
+  // chart tooltips (hover and keyboard focus)
+  function showTip(g, x, y){ const [a, b] = g.dataset.tip.split('|'); $('tip').innerHTML = `<b>${esc(a)}</b>${esc(b)}`; $('tip').style.left = x + 'px'; $('tip').style.top = y + 'px'; $('tip').hidden = false; }
+  $('ed').addEventListener('pointermove', e => { const g = e.target.closest('g.b'); if (g) showTip(g, e.clientX, e.clientY); else $('tip').hidden = true; });
+  $('ed').addEventListener('pointerleave', () => { $('tip').hidden = true; });
+  $('ed').addEventListener('scroll', () => { $('tip').hidden = true; }, { passive: true });
+  $('ed').addEventListener('focusin', e => { const g = e.target.closest('g.b'); if (g){ const r = g.getBoundingClientRect(); showTip(g, r.left + r.width / 2, r.top + 8); } });
+  $('ed').addEventListener('focusout', () => { $('tip').hidden = true; });
 
   // ---------- start ----------
   (async () => {
