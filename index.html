@@ -416,6 +416,8 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   <div class="dbody">
     <div class="carw"><button class="arr l" id="carL" aria-label="Previous">‹</button><div class="car" id="car" tabindex="0" aria-label="Featured podcasts"></div><button class="arr r" id="carR" aria-label="Next">›</button></div>
     <label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pq" type="search" placeholder="Search podcasts, topics, categories" aria-label="Search podcasts"></label>
+    <div class="sec">Video podcasts <small>Watch on 2Raw · TikTok</small></div>
+    <div class="vcar" id="vcar" aria-label="Video podcasts"></div>
     <div class="sec">Most popular <small>This week</small></div>
     <div class="pop" id="pop"></div>
     <div class="sec">Brand new <small>Fresh episodes</small></div>
@@ -741,6 +743,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     <button class="subx" id="auX">Close</button>
   </div>
 </div>
+
 <section class="adm" id="adm" role="dialog" aria-modal="true" aria-labelledby="admT" aria-hidden="true">
   <header class="admh">
     <b id="admT">2Raw back end</b>
@@ -757,6 +760,42 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   <div class="admb"><div class="admlist" id="admList"></div><div class="admed" id="admEd"></div></div>
   <p class="admst" id="admSt" aria-live="polite"></p>
 </section>
+<style>
+.vcar{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:2px 20px 6px;scroll-padding-inline:20px}
+.vcar::-webkit-scrollbar{display:none}
+.vcard{position:relative;flex:none;width:clamp(132px,38vw,170px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;scroll-snap-align:start;cursor:pointer;border:1px solid rgba(255,255,255,.1);padding:0;color:#fff;text-align:left;font:inherit;
+  background:radial-gradient(120% 70% at 30% 10%,rgba(229,9,20,.55),transparent 60%),radial-gradient(90% 60% at 90% 90%,rgba(37,244,238,.25),transparent 60%),#0d0708}
+.vcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vcard::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.25) 45%,rgba(0,0,0,.1) 70%,rgba(0,0,0,.45) 100%)}
+.vcard .vplay{position:absolute;z-index:1;left:50%;top:44%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(229,9,20,.9);box-shadow:0 0 24px rgba(229,9,20,.6)}
+.vcard .vplay svg{width:20px;height:20px;fill:#fff;margin-left:3px}
+.vcard .vtk{position:absolute;z-index:1;top:10px;left:10px;font-size:11px;font-weight:800;letter-spacing:.04em;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 8px}
+.vcard .vtx{position:absolute;z-index:1;left:10px;right:10px;bottom:10px;display:grid;gap:3px}
+.vcard .vtx b{font-size:13px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.vcard .vtx span{font-size:12px;color:#d9cfd0}
+.vcard:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.vpl{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));background:rgba(5,3,4,.96);backdrop-filter:blur(12px)}
+.vpl.on{display:flex}
+.vpl .vframe{position:relative;height:min(76svh,calc(92vw * 16 / 9));aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 40px rgba(229,9,20,.25)}
+.vpl iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vpl .vmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#d9cfd0;font-size:14px;line-height:1.5}
+.vpl .vctl{display:flex;align-items:center;gap:10px;width:min(100%,520px)}
+.vpl .vctl .vwho{flex:1;min-width:0;font-size:14px}.vpl .vctl .vwho b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vpl .vctl .vwho span{color:var(--mute);font-size:13px}
+.vpl .vbtn{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.vpl .vbtn[disabled]{opacity:.35}
+.vpl .vx{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px}
+.vpl .vopen{font-size:13px;color:var(--mute)}
+</style>
+<div class="vpl" id="vpl" role="dialog" aria-modal="true" aria-label="Video podcast" aria-hidden="true">
+  <button class="vbtn vx" id="vX" aria-label="Close video">×</button>
+  <div class="vframe" id="vFrame"></div>
+  <div class="vctl">
+    <button class="vbtn" id="vPrev" aria-label="Previous video">‹</button>
+    <div class="vwho"><b id="vT">Video podcast</b><span id="vU"></span></div>
+    <a class="vbtn" id="vOpen" target="_blank" rel="noopener" aria-label="Open on TikTok" title="Open on TikTok">↗</a>
+    <button class="vbtn" id="vNext" aria-label="Next video">›</button>
+  </div>
+</div>
 <script src="data/content.js"></script>
 <script src="js/config.js"></script>
 <script src="js/sb.js"></script>
@@ -2057,10 +2096,12 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     const toMap = rows => Object.fromEntries((rows || []).filter(r => r && typeof r.key === 'string' && /^[a-z][a-z0-9]{0,40}$/.test(r.key) && r.data && typeof r.data === 'object').map(r => [r.key, r.data]));
     (async () => {
       try {
-        const [a, p, s] = await Promise.all([SB.select('articles', 'select=key,data'), SB.select('podcasts', 'select=key,data'), SB.select('settings', 'select=key,data&key=eq.tiers')]);
+        const [a, p, s] = await Promise.all([SB.select('articles', 'select=key,data'), SB.select('podcasts', 'select=key,data'), SB.select('settings', 'select=key,data&key=in.(tiers,videos)')]);
         CMS.artOver = toMap(a); applyNews();
         CMS.podOver = toMap(p); applyPods();
-        if (s && s[0] && s[0].data && Array.isArray(s[0].data.plans)){ CMS.plans = sanitizePlans(s[0].data.plans); renderPlans(); }
+        const tiersRow = (s || []).find(r => r.key === 'tiers'), vidRow = (s || []).find(r => r.key === 'videos');
+        if (tiersRow && tiersRow.data && Array.isArray(tiersRow.data.plans)){ CMS.plans = sanitizePlans(tiersRow.data.plans); renderPlans(); }
+        if (vidRow && vidRow.data && Array.isArray(vidRow.data.list)) applyVideos(vidRow.data.list);
       } catch(e){}
       sbMessages();
       if (memberCode) sbCard(normCode(memberCode));
@@ -2270,6 +2311,62 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     })();
     document.addEventListener('visibilitychange', () => { if (!document.hidden && acct) loadDash(); });
   }
+
+
+  // ================= Video podcasts (TikTok, played inside the site) =================
+  const VID_OK = v => v && /^\d{6,25}$/.test(String(v.id)) && /^[\w.]{1,40}$/.test(String(v.user));
+  let videos = (window.BASE_CONTENT.videos || []).filter(VID_OK).map(v => ({ id: String(v.id), user: String(v.user), title: '' }));
+  let vCur = -1;
+  const vMeta = store.get('vmeta', {});
+  const vUrl = v => `https://www.tiktok.com/@${v.user}/video/${v.id}`;
+  function renderVideos(){
+    const el = $('vcar'); if (!el) return;
+    el.innerHTML = videos.map((v, i) => { const m = vMeta[v.id] || {}, title = v.title || m.t || 'Video podcast';
+      return `<button class="vcard" data-vid="${i}" aria-label="Play ${esc(title)} by @${esc(v.user)}">${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+        <span class="vtk">TikTok</span><span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="vtx"><b>${esc(title)}</b><span>@${esc(v.user)}</span></span></button>`; }).join('');
+    el.closest('.dbody') && el.previousElementSibling && (el.previousElementSibling.hidden = !videos.length);
+  }
+  // thumbnails and titles come from TikTok's public oEmbed, cached for a day on the device
+  async function loadVideoMeta(){
+    if (window.claude) return;
+    let changed = false;
+    await Promise.all(videos.map(async v => {
+      const m = vMeta[v.id]; if (m && Date.now() - m.at < 86400000) return;
+      try {
+        const r = await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(vUrl(v))); if (!r.ok) return;
+        const d = await r.json();
+        vMeta[v.id] = { t: String(d.title || '').slice(0, 140), img: /^https:\/\//.test(d.thumbnail_url || '') ? d.thumbnail_url : '', at: Date.now() }; changed = true;
+      } catch(e){}
+    }));
+    if (changed){ store.set('vmeta', vMeta); renderVideos(); }
+  }
+  function openVideo(i){
+    const v = videos[i]; if (!v) return; vCur = i;
+    if (live) $('logoBtn').click(); try { podAudio.pause(); vo.pause(); } catch(e){}
+    const m = vMeta[v.id] || {};
+    $('vT').textContent = v.title || m.t || 'Video podcast'; $('vU').textContent = '@' + v.user;
+    $('vOpen').href = vUrl(v);
+    $('vFrame').innerHTML = window.claude ? `<div class="vmsg">Videos play on the 2Raw website.<br>In this preview, use ↗ to open it on TikTok.</div>`
+      : `<iframe src="https://www.tiktok.com/player/v1/${v.id}?autoplay=1&controls=1&description=1&music_info=0&rel=0&closed_caption=1" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(($('vT').textContent) + ' by @' + v.user)}"></iframe>`;
+    $('vPrev').disabled = i === 0; $('vNext').disabled = i === videos.length - 1;
+    $('vpl').classList.add('on'); $('vpl').setAttribute('aria-hidden', 'false');
+    AN.track('video_play', 'video:' + v.id, ($('vT').textContent + ' · @' + v.user).slice(0, 160));
+    setTimeout(() => $('vX').focus(), 50);
+  }
+  function closeVideo(){ $('vFrame').innerHTML = ''; $('vpl').classList.remove('on'); $('vpl').setAttribute('aria-hidden', 'true'); const c = document.querySelector(`[data-vid="${vCur}"]`); if (c) c.focus(); vCur = -1; }
+  $('vcar').addEventListener('click', e => { const b = e.target.closest('[data-vid]'); if (b) openVideo(+b.dataset.vid); });
+  $('vX').addEventListener('click', closeVideo);
+  $('vPrev').addEventListener('click', () => openVideo(vCur - 1));
+  $('vNext').addEventListener('click', () => openVideo(vCur + 1));
+  document.addEventListener('keydown', e => { if (!$('vpl').classList.contains('on')) return;
+    if (e.key === 'Escape'){ closeVideo(); e.stopImmediatePropagation(); } else if (e.key === 'ArrowRight' && vCur < videos.length - 1) openVideo(vCur + 1); else if (e.key === 'ArrowLeft' && vCur > 0) openVideo(vCur - 1); }, true);
+  function applyVideos(list){
+    if (!Array.isArray(list)) return;
+    videos = list.filter(VID_OK).slice(0, 40).map(v => ({ id: String(v.id), user: String(v.user), title: typeof v.title === 'string' ? v.title.slice(0, 140) : '' }));
+    renderVideos(); loadVideoMeta();
+  }
+  renderVideos(); loadVideoMeta();
 
 }
 </script>

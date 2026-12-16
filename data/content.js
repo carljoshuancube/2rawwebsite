@@ -46,6 +46,14 @@ window.BASE_CONTENT = {
     {name:'Raw Plus', was:50, now:10, perks:['Everything in Raw Listener','120 hours a month of on-demand listening with fewer ads','2× loyalty points on every hour','48-hour early access to 2Raw event tickets','10% off event tickets and a monthly prize draw']},
     {name:'Raw VIP', was:100, now:50, perks:['Everything in Raw Plus','Unlimited ad-free listening and offline downloads','3× loyalty points on every hour','2 VIP tickets to a 2Raw event every quarter, with backstage meet & greet','Invites to private studio sessions, launch parties and an on-air birthday shout-out']}
   ],
+  // TikTok video podcasts (editable in /admin > Videos). id = the number in the TikTok link.
+  videos: [
+    { id: '7711322050765393173', user: 'jaspe.moment' },
+    { id: '7598210004700728631', user: 'openresidency' },
+    { id: '7605163361621249302', user: 'steven' },
+    { id: '7421545943486483742', user: 'trevornoah' },
+    { id: '7310899234398670085', user: 'carljoshuancube' }
+  ],
   popular: [8, 0, 10, 2, 9, 3],
   fresh: [6, 5, 4, 1, 7, 2],
   sections: ['News', 'Business', 'Agriculture', 'Mining', 'Arts', 'Hospitality', 'Sports', '2Raw Features']

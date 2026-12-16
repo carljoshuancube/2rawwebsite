@@ -167,6 +167,7 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
       <button data-t="analytics" aria-current="page">Analytics</button>
       <button data-t="articles">Articles</button>
       <button data-t="podcasts">Podcasts</button>
+      <button data-t="videos">Videos</button>
       <button data-t="listeners">Listeners</button>
       <button data-t="members">Subscribers &amp; points</button>
       <button data-t="messages">Messages</button>
@@ -249,9 +250,12 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
     try {
       SB.rpc('admin_listeners').then(l => { D.listeners = l || []; if (tab === 'listeners') render(); }).catch(() => { D.listenersErr = true; if (tab === 'listeners') render(); });
       const [a, p, s, m, g, r] = await Promise.all([
-        SB.select('articles', 'select=key,data'), SB.select('podcasts', 'select=key,data'), SB.select('settings', 'select=key,data&key=eq.tiers'),
+        SB.select('articles', 'select=key,data'), SB.select('podcasts', 'select=key,data'), SB.select('settings', 'select=key,data&key=in.(tiers,videos)'),
         SB.select('members', 'select=*&order=name'), SB.select('messages', 'select=*&order=created_at.desc&limit=200'), SB.select('requests', 'select=*&order=created_at.desc')]);
-      D.art = toMap(a); D.pod = toMap(p); D.plans = s && s[0] && Array.isArray(s[0].data.plans) ? s[0].data.plans : null;
+      D.art = toMap(a); D.pod = toMap(p);
+      const tr = (s || []).find(r => r.key === 'tiers'), vr = (s || []).find(r => r.key === 'videos');
+      D.plans = tr && Array.isArray(tr.data.plans) ? tr.data.plans : null;
+      D.videos = vr && Array.isArray(vr.data.list) ? vr.data.list : null;
       D.members = m || []; D.messages = g || []; D.requests = r || [];
       $('reqN').textContent = D.requests.length || '';
       st(''); render();
@@ -294,6 +298,12 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
     } else if (tab === 'podcasts'){
       const it = podcasts().filter(p => hit(p.t + ' ' + p.c));
       h = head('Search podcasts', '+ New') + it.map(p => `<button class="row" data-k="${esc(p.key)}" aria-current="${sel === p.key}"><img src="${esc(imgSrc(p.img))}" alt=""><div><b>${esc(p.t)}</b><span>${esc(p.c)} · ${+p.m || 0} min${p.audio ? ' · 🎧' : ''}${p.hidden ? '<em class="tg off">Hidden</em>' : ''}${p.edited ? '<em class="tg">Edited</em>' : ''}</span></div></button>`).join('');
+    } else if (tab === 'videos'){
+      const it = vids();
+      h = head('Search videos', '+ Add') .replace('<input id="q"', '<input id="q" hidden').replace('<label class="sr" for="q">Search videos</label>', '') +
+        `<p class="sum">${it.length} video${it.length === 1 ? '' : 's'} in the carousel, in this order</p>` +
+        (it.length ? it.map((v, i) => `<button class="row" data-k="${i}" aria-current="${String(sel) === String(i)}"><span class="av">${i + 1}</span><div><b>${esc(v.title || 'Video podcast')}</b><span>@${esc(v.user)} · TikTok</span></div></button>`).join('')
+          : '<p class="empty">No videos yet. Tap + Add and paste a TikTok link.</p>');
     } else if (tab === 'listeners'){
       const it = D.listeners.filter(l => hit([l.name, l.email, l.city, l.card_no].join(' ')));
       h = head('Search listeners', '') + `<p class="sum">${D.listeners.length} registered listener${D.listeners.length === 1 ? '' : 's'} · ${D.listeners.reduce((a, l) => a + (+l.balance || 0), 0).toLocaleString()} points held</p>` +
@@ -332,8 +342,8 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
 
   function renderEd(){
     const E = $('ed');
-    if (sel == null){ E.innerHTML = `<p class="empty">${{ articles:'Pick an article to edit, or tap + New. Changes go live on the website as soon as you save.', podcasts:'Pick a podcast to edit, or tap + New. You can upload a cover and the episode audio (MP3, up to 50 MB).', members:'Pick a subscriber to change their plan or loyalty points, or tap + Add.', listeners:'Pick a listener to see their points, tier and listening, or to add or remove points.', messages:'Pick a message to see or delete it, or tap + New to send one.', requests:'Pick a request to add that person as a subscriber.', plans:'Pick a plan to change its name, prices and benefits.' }[tab]}</p>`; return; }
-    ({ articles: edArticle, podcasts: edPodcast, listeners: edListener, members: edMember, messages: edMessage, requests: edRequest, plans: edPlan })[tab](E);
+    if (sel == null){ E.innerHTML = `<p class="empty">${{ articles:'Pick an article to edit, or tap + New. Changes go live on the website as soon as you save.', podcasts:'Pick a podcast to edit, or tap + New. You can upload a cover and the episode audio (MP3, up to 50 MB).', members:'Pick a subscriber to change their plan or loyalty points, or tap + Add.', listeners:'Pick a listener to see their points, tier and listening, or to add or remove points.', videos:'Pick a video to change its title or position, or tap + Add to put a new TikTok in the carousel. Videos play inside the website.', messages:'Pick a message to see or delete it, or tap + New to send one.', requests:'Pick a request to add that person as a subscriber.', plans:'Pick a plan to change its name, prices and benefits.' }[tab]}</p>`; return; }
+    ({ articles: edArticle, podcasts: edPodcast, videos: edVideo, listeners: edListener, members: edMember, messages: edMessage, requests: edRequest, plans: edPlan })[tab](E);
   }
 
   // ---------- uploads ----------
@@ -431,6 +441,48 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
     });
     $('eUndo')?.addEventListener('click', async () => { if (await run(() => SB.remove('podcasts', 'key=eq.' + encodeURIComponent(p.key)), 'Edits undone.')){ delete D.pod[p.key]; render(); } });
     $('eDel')?.addEventListener('click', async ev => { if (!confirmTap(ev.target)) return; if (await run(() => SB.remove('podcasts', 'key=eq.' + encodeURIComponent(p.key)), 'Podcast deleted.')){ delete D.pod[p.key]; sel = null; $('app').classList.remove('editing'); render(); } });
+  }
+
+  // ---------- videos (TikTok podcasts) ----------
+  const vids = () => (D.videos || BASE.videos || []).map(v => ({ id: String(v.id), user: String(v.user), title: v.title || '' }));
+  const saveVids = (list, msg) => run(() => SB.upsert('settings', { key: 'videos', data: { list } }), msg).then(ok => { if (ok){ D.videos = list; } return ok; });
+  async function resolveTikTok(link){
+    link = link.trim();
+    let m = link.match(/tiktok\.com\/@([\w.]{1,40})\/(?:video|photo)\/(\d{6,25})/);
+    if (m) return { user: m[1], id: m[2] };
+    if (/^https?:\/\/(vm|vt|www)\.tiktok\.com\//.test(link)){
+      try { const r = await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(link)); if (r.ok){ const d = await r.json();
+        if (d.embed_product_id && d.author_unique_id) return { user: d.author_unique_id, id: String(d.embed_product_id), title: d.title || '' }; } } catch(e){}
+      throw new Error('short');
+    }
+    throw new Error('bad');
+  }
+  function edVideo(E){
+    const all = vids(), isNew = sel === '__new', i = +sel, v = isNew ? { id: '', user: '', title: '' } : all[i];
+    if (!v){ sel = null; renderEd(); return; }
+    E.innerHTML = `<form class="f" id="ef">${back}<h2>${isNew ? 'Add a TikTok video' : 'Video ' + (i + 1)}</h2>
+      ${isNew ? `${field('TikTok link', 'vL', '', 'required placeholder="https://www.tiktok.com/@name/video/123… or https://vt.tiktok.com/…" inputmode="url" autocomplete="off"')}
+        <p class="hint">In the TikTok app: Share, then Copy link, then paste it here.</p>`
+        : `<p class="hint" style="margin:0">@${esc(v.user)} · <a href="https://www.tiktok.com/@${esc(v.user)}/video/${esc(v.id)}" target="_blank" rel="noopener">open on TikTok</a></p>`}
+      ${field('Title shown on the site (optional)', 'vTi', v.title, 'maxlength="140" placeholder="Leave empty to use the TikTok caption"')}
+      <div class="acts"><button class="btn">${isNew ? 'Add to carousel' : 'Save'}</button>
+        ${!isNew ? `<button type="button" class="btn g" id="vUp" ${i === 0 ? 'disabled' : ''}>Move left</button><button type="button" class="btn g" id="vDn" ${i === all.length - 1 ? 'disabled' : ''}>Move right</button><button type="button" class="btn d" id="eDel">Remove</button>` : ''}</div></form>`;
+    $('ef').addEventListener('submit', async e => { e.preventDefault();
+      const title = $('vTi').value.trim();
+      if (isNew){
+        let r; try { r = await resolveTikTok($('vL').value); }
+        catch(err){ st(err.message === 'short' ? 'Couldn’t read that short link. Open it in your browser, copy the full address (tiktok.com/@name/video/…) and paste that instead.' : 'That doesn’t look like a TikTok video link.', true); return; }
+        if (all.some(x => x.id === r.id)){ st('That video is already in the carousel.', true); return; }
+        const list = [...all, { id: r.id, user: r.user, title }];
+        if (await saveVids(list, 'Video added. It’s live in the Library.')){ sel = String(list.length - 1); render(); }
+      } else {
+        const list = all.map((x, j) => j === i ? { ...x, title } : x);
+        if (await saveVids(list, 'Video saved.')) render();
+      }
+    });
+    const move = async d => { const list = all.slice(); [list[i], list[i + d]] = [list[i + d], list[i]]; if (await saveVids(list, 'Order saved.')){ sel = String(i + d); render(); } };
+    $('vUp')?.addEventListener('click', () => move(-1)); $('vDn')?.addEventListener('click', () => move(1));
+    $('eDel')?.addEventListener('click', async ev => { if (!confirmTap(ev.target)) return; const list = all.filter((_, j) => j !== i); if (await saveVids(list, 'Video removed.')){ sel = null; $('app').classList.remove('editing'); render(); } });
   }
 
   // ---------- listeners (website accounts) ----------
@@ -569,7 +621,7 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
     const p = Math.round((now - prev) / prev * 100); return p === 0 ? '<small>Same as before</small>' : `<small class="${p > 0 ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}% vs previous ${AS.days === 1 ? 'day' : AS.days + ' days'}</small>`; };
   async function loadAnalytics(){
     AS.loading = true; if (tab === 'analytics') renderAnalytics();
-    try { AS.data = await SB.rpc('admin_analytics', { p_days: AS.days }); AS.err = ''; }
+    try { AS.data = await SB.rpc('admin_analytics', { p_days: AS.days }); AS.err = ''; try { AS.data.videos = await SB.rpc('admin_video_stats', { p_days: AS.days }); } catch(e){ AS.data.videos = null; } }
     catch(e){ AS.err = (e.status === 404 || /admin_analytics|schema cache|does not exist/i.test(e.message || '')) ? 'setup' : (e.message || 'Could not load analytics.'); }
     AS.loading = false; if (tab === 'analytics') renderAnalytics();
   }
@@ -632,6 +684,7 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
         <section class="ancard"><h3>Devices</h3>${ranked((d.devices || []).map(r => ({ k: r.k[0].toUpperCase() + r.k.slice(1), v: +r.n })), v => pl(v, 'visitor'))}
           <p class="sub" style="margin:0">${nf(t.app_visitors)} visitor${+t.app_visitors === 1 ? '' : 's'} used the installed 2Raw app</p>
           <h3 style="margin-top:8px">Subscription plans</h3>${ranked((d.plans || []).map(r => ({ k: r.k, v: +r.clicks, x: +r.requests })), v => pl(v, 'click'), r => nf(r.x) + ' sent')}</section>
+        <section class="ancard"><h3>Top videos</h3><p class="sub">TikTok video podcasts played on the site</p>${d.videos == null ? '<p class="empty" style="padding:4px 0">Run the video podcasts setup file to count video plays.</p>' : ranked((d.videos || []).map(r => ({ k: r.title || r.item, v: +r.plays, x: +r.viewers })), v => pl(v, 'play'), r => pl(r.x, 'viewer'))}</section>
         <section class="ancard"><h3>Note Invaders</h3><div class="mini">
           <div><b>${nf(d.game.plays)}</b><span>Games</span></div><div><b>${nf(d.game.players)}</b><span>Players</span></div>
           <div><b>${nf(d.game.avg_score)}</b><span>Average score</span></div><div><b>${nf(d.game.top_score)}</b><span>Top score</span></div>
