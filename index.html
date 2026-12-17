@@ -54,14 +54,19 @@ button{font:inherit;color:inherit}
 .enter svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ready .enter{animation:beat 1.4s ease-in-out infinite}
 @keyframes beat{50%{box-shadow:0 8px 24px rgba(229,9,20,.6),0 0 0 10px rgba(229,9,20,.18),0 0 40px rgba(229,9,20,.8)}}
-@media(max-width:420px){.ibanner .it span{display:none}.enter{padding:0 18px}}
+.ibtns{flex:none;display:flex;gap:8px;align-items:center}
+.ilog{min-height:52px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;cursor:pointer;backdrop-filter:blur(8px)}
+.ilog:hover{background:rgba(255,255,255,.16)}
+@media(max-width:420px){.ibanner .it span{display:none}.enter{padding:0 18px}.ilog{padding:0 14px}}
+@media(max-width:360px){.ibanner .it{display:none}}
 </style>
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="2Raw intro">
   <video class="amb" id="introAmb" src="video/intro.mp4" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
   <video class="vid" id="introVid" src="video/intro.mp4" poster="video/intro-poster.jpg" muted playsinline autoplay preload="auto"></video>
   <button class="isnd" id="introSnd" aria-pressed="false"><svg viewBox="0 0 24 24" id="sndIcon"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg><span id="sndTxt">Sound off</span></button>
   <div class="ibanner"><div class="it"><b>2Raw Online Radio</b><span>Global sound · Live 24/7 · Real music</span></div>
-    <button class="enter" id="enterBtn">Enter website<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    <div class="ibtns"><button class="ilog" id="introLogin" hidden>Log in</button>
+    <button class="enter" id="enterBtn">Enter website<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
   <div class="ibar"><i id="introProg"></i></div>
 </div>
 
@@ -1187,6 +1192,11 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   addEventListener('blur', () => { keys = {}; });
 
   // ---------- Library + podcast player ----------
+  // play and view counters (all-time, from the site's own analytics)
+  const COUNTS = {};
+  const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(n < 1e7 ? 1 : 0).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n < 1e4 ? 1 : 0).replace(/\.0$/, '') + 'K' : String(n);
+  const cnt = (k, w) => { const n = COUNTS[k] || 0; return n ? ` · ${kfmt(n)} ${w}${n === 1 ? '' : 's'}` : ''; };
+  const plays = k => { const n = COUNTS[k] || 0; return n ? `${kfmt(n)} play${n === 1 ? '' : 's'}` : ''; };
   const pods = window.BASE_CONTENT.pods.map((p, i) => ({...p, id:i}));
   let popular = [8,0,10,2,9,3], fresh = [6,5,4,1,7,2];
   pods.forEach((p, i) => { p.key = 'p' + (i + 1); p.base = true; p.pop = popular.indexOf(i) + 1; p.fresh = fresh.indexOf(i) + 1; });
@@ -1199,7 +1209,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   const isFav = i => podFav.includes(i);
   function renderCar(){
     $('car').innerHTML = pods.filter(p => !p.hidden).map(p => `<article class="cov" data-open="${p.id}" aria-label="${esc(p.t)}"><img src="${p.img}" alt="" loading="lazy">
-      <div class="cinfo"><span class="cat">${esc(p.c)}</span><h3>${esc(p.t)}</h3><span class="meta">${p.m} min · New episode</span>
+      <div class="cinfo"><span class="cat">${esc(p.c)}</span><h3>${esc(p.t)}</h3><span class="meta">${p.m} min · ${plays('podcast:' + p.key) || 'New episode'}</span>
       <div class="acts"><button class="pbtn" data-open="${p.id}" aria-label="Play ${esc(p.t)}"><svg viewBox="0 0 24 24">${PLAY}</svg></button>
       <button class="hbtn${isFav(p.id)?' on':''}" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Favourite ${esc(p.t)}">♥</button><button class="hbtn" data-share="${p.id}" aria-label="Share ${esc(p.t)}">${SHARE_ICO}</button></div></div></article>`).join('');
   }
@@ -1207,9 +1217,9 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     const q = $('pq').value.trim().toLowerCase();
     const hit = p => !q || (p.t + ' ' + p.c).toLowerCase().includes(q);
     const pl = popular.map(i => pods[i]).filter(hit), fr = fresh.map(i => pods[i]).filter(hit);
-    $('pop').innerHTML = pl.length ? pl.map(p => `<button class="th" data-open="${p.id}"><span class="im"><img src="${p.img}" alt="" loading="lazy"><span class="rk">${popular.indexOf(p.id)+1}</span></span><b>${esc(p.t)}</b><span>${esc(p.c)} · ${p.m} min</span></button>`).join('')
+    $('pop').innerHTML = pl.length ? pl.map(p => `<button class="th" data-open="${p.id}"><span class="im"><img src="${p.img}" alt="" loading="lazy"><span class="rk">${popular.indexOf(p.id)+1}</span></span><b>${esc(p.t)}</b><span>${esc(p.c)} · ${p.m} min${cnt('podcast:' + p.key, 'play')}</span></button>`).join('')
       : '<p class="empty">No popular shows match that search.</p>';
-    $('fresh').innerHTML = fr.length ? fr.map(p => `<div class="row" data-open="${p.id}"><img src="${p.img}" alt="" loading="lazy"><div><b>${esc(p.t)}<span class="new">NEW</span></b><span>${esc(p.c)} · ${p.m} min</span></div><button class="pbtn" data-open="${p.id}" aria-label="Play ${esc(p.t)}"><svg viewBox="0 0 24 24">${PLAY}</svg></button></div>`).join('')
+    $('fresh').innerHTML = fr.length ? fr.map(p => `<div class="row" data-open="${p.id}"><img src="${p.img}" alt="" loading="lazy"><div><b>${esc(p.t)}<span class="new">NEW</span></b><span>${esc(p.c)} · ${p.m} min${cnt('podcast:' + p.key, 'play')}</span></div><button class="pbtn" data-open="${p.id}" aria-label="Play ${esc(p.t)}"><svg viewBox="0 0 24 24">${PLAY}</svg></button></div>`).join('')
       : '<p class="empty">No new episodes match that search.</p>';
   }
   renderCar(); renderLists();
@@ -1299,7 +1309,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   const READ = '<path d="M5 12h14M13 6l6 6-6 6"/>';
   function renderNewsCar(){
     $('ncar').innerHTML = topIds.map(i => news[i]).map(n => `<article class="cov" data-read="${n.id}" aria-label="${esc(n.t)}"><img src="${n.img}" alt="" loading="lazy"${n.pos ? ` style="object-position:${n.pos}"` : ''}>
-      <div class="cinfo"><span class="cat">${esc(n.sec)}</span><h3>${esc(n.t)}</h3><span class="meta">${n.r} min read · ${esc(byline(n))}</span>
+      <div class="cinfo"><span class="cat">${esc(n.sec)}</span><h3>${esc(n.t)}</h3><span class="meta">${n.r} min read${cnt('news:' + n.key, 'view')} · ${esc(byline(n))}</span>
       <div class="acts"><button class="pbtn rd" data-read="${n.id}" aria-label="Read ${esc(n.t)}"><svg viewBox="0 0 24 24">${READ}</svg></button>
       <button class="hbtn${isSaved(n.id)?' on':''}" data-save="${n.id}" aria-pressed="${isSaved(n.id)}" aria-label="Save ${esc(n.t)}">♥</button><button class="hbtn" data-share="${n.id}" aria-label="Share ${esc(n.t)}">${SHARE_ICO}</button><button class="hbtn wab" data-wa="${n.id}" aria-label="Share ${esc(n.t)} on WhatsApp">${WA_ICO}</button></div></div></article>`).join('');
   }
@@ -1307,7 +1317,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     $('nsecs').innerHTML = secOrder.map(sec => {
       const items = news.filter(n => n.grp === sec && !n.hidden); if (!items.length) return '';
       return `<div style="display:grid;gap:14px"><div class="sec">${esc(sec)} <small>${items.length} ${items.length === 1 ? 'story' : 'stories'}</small></div>
-        <div class="nsec">${items.map(n => `<button class="nth" data-read="${n.id}"><span class="im"><img src="${n.img}" alt="" loading="lazy"${n.pos ? ` style="object-position:${n.pos}"` : ''}></span><b>${esc(n.t)}</b><span>${n.r} min read</span></button>`).join('')}</div></div>`;
+        <div class="nsec">${items.map(n => `<button class="nth" data-read="${n.id}"><span class="im"><img src="${n.img}" alt="" loading="lazy"${n.pos ? ` style="object-position:${n.pos}"` : ''}></span><b>${esc(n.t)}</b><span>${n.r} min read${cnt('news:' + n.key, 'view')}</span></button>`).join('')}</div></div>`;
     }).join('');
   }
   renderNewsCar(); renderNewsSecs();
@@ -1324,7 +1334,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   let storyCur = -1, readerOpen = false;
   function openStory(i){
     const n = news[i]; storyCur = i; if (n) AN.track('story_open', 'news:' + (n.key || 'n' + i), n.t);
-    $('rImg').src = n.img; $('rImg').style.objectPosition = n.pos || ''; $('rCat').textContent = n.sec; $('rT').textContent = n.t; $('rMeta').textContent = n.r + ' min read · ' + byline(n);
+    $('rImg').src = n.img; $('rImg').style.objectPosition = n.pos || ''; $('rCat').textContent = n.sec; $('rT').textContent = n.t; $('rMeta').textContent = n.r + ' min read' + cnt('news:' + n.key, 'view') + ' · ' + byline(n);
     $('rBody').innerHTML = `<p class="lede">${esc(n.lede)}</p>` + n.body.map(p => `<p>${esc(p)}</p>`).join('') + `<p class="smp">${esc(n.sample ? SAMPLE : 'Source: ' + n.src + '.' + (n.credit ? ' Photo via ' + n.credit + '.' : '') + ' Summary prepared by the 2Raw newsroom.')}</p>`;
     $('rSave').classList.toggle('on', isSaved(i)); $('rSave').setAttribute('aria-pressed', isSaved(i));
     $('rListen').hidden = !VO_HAVE.includes(i); if (typeof voPaint === 'function') voPaint();
@@ -1589,7 +1599,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     if (Array.isArray(o.body)) n.body = o.body.filter(p => typeof p === 'string' && p.trim()).map(p => p.slice(0, 4000)).slice(0, 60);
     if (okImg(o.img)) n.img = o.img;
     if (o.fx != null){ n.fx = num(o.fx, 0, 1, .5); n.pos = `${Math.round(n.fx * 100)}% 35%`; }
-    n.hidden = !!o.hidden;
+    n.hidden = !!o.hidden || +o.publishAt > Date.now();
     return n;
   }
   function applyNews(){
@@ -1615,7 +1625,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     if (o.pop != null) p.pop = Math.round(num(o.pop, 0, 20, 0));
     if (o.fresh != null) p.fresh = Math.round(num(o.fresh, 0, 20, 0));
     if (window.SB && SB.isMediaUrl(o.audio)) p.audio = o.audio;
-    p.hidden = !!o.hidden;
+    p.hidden = !!o.hidden || +o.publishAt > Date.now();
     return p;
   }
   function applyPods(){
@@ -2328,7 +2338,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
       // cover frame saved on the site (img/vid/<id>.jpg), else TikTok's own preview, else the branded card
       return `<button class="vcard" data-vid="${i}" aria-label="Play ${esc(title)} by @${esc(v.user)}"><img src="img/vid/${v.id}.jpg" alt="" loading="lazy" data-alt="${m.img ? esc(m.img) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()">
         <span class="vtk">TikTok</span>${v.dur ? `<span class="vdur">${vDur(v.dur)}</span>` : ''}<span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-        <span class="vtx"><b>${esc(title)}</b><span>@${esc(v.user)}</span></span></button>`; }).join('');
+        <span class="vtx"><b>${esc(title)}</b><span>@${esc(v.user)}${cnt('video:' + v.id, 'play')}</span></span></button>`; }).join('');
     el.closest('.dbody') && el.previousElementSibling && (el.previousElementSibling.hidden = !videos.length);
   }
   // thumbnails and titles come from TikTok's public oEmbed, cached for a day on the device
@@ -2368,10 +2378,26 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   function applyVideos(list){
     if (!Array.isArray(list)) return;
     const base = Object.fromEntries((window.BASE_CONTENT.videos || []).map(v => [String(v.id), v]));
-    videos = list.filter(VID_OK).slice(0, 40).map(v => { const b = base[String(v.id)] || {}; return vNorm({ ...v, title: v.title || b.title || '', dur: v.dur || b.dur || 0 }); });
+    videos = list.filter(VID_OK).filter(v => !(+v.publishAt > Date.now())).slice(0, 40).map(v => { const b = base[String(v.id)] || {}; return vNorm({ ...v, title: v.title || b.title || '', dur: v.dur || b.dur || 0 }); });
     renderVideos(); loadVideoMeta();
   }
   renderVideos(); loadVideoMeta();
+
+
+  // ================= counters + intro log in =================
+  async function loadCounts(){
+    if (window.claude || !window.SB) return;
+    try { const rows = await SB.rpc('content_counts', {}, false); if (!Array.isArray(rows)) return;
+      rows.forEach(r => { COUNTS[r.item] = +r.n || 0; });
+      renderCar(); renderLists(); renderNewsCar(); renderNewsSecs(); renderVideos();
+    } catch(e){}
+  }
+  loadCounts(); setInterval(loadCounts, 180000);
+  if (window.SB && !window.claude){
+    $('introLogin').hidden = false;
+    if (SB.session) $('introLogin').textContent = 'My account';
+    $('introLogin').addEventListener('click', () => { $('enterBtn').click(); setTimeout(() => { if (SB.session) location.hash = 'you'; else openAuth('in'); }, 350); });
+  }
 
 }
 </script>
