@@ -302,7 +302,7 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
       const it = vids();
       h = head('Search videos', '+ Add') .replace('<input id="q"', '<input id="q" hidden').replace('<label class="sr" for="q">Search videos</label>', '') +
         `<p class="sum">${it.length} video${it.length === 1 ? '' : 's'} in the carousel, in this order</p>` +
-        (it.length ? it.map((v, i) => `<button class="row" data-k="${i}" aria-current="${String(sel) === String(i)}"><span class="av">${i + 1}</span><div><b>${esc(v.title || 'Video podcast')}</b><span>@${esc(v.user)} · TikTok</span></div></button>`).join('')
+        (it.length ? it.map((v, i) => `<button class="row" data-k="${i}" aria-current="${String(sel) === String(i)}"><span class="av" style="background:#1a0d0e url(../img/vid/${esc(v.id)}.jpg) center/cover">${i + 1}</span><div><b>${esc(v.title || 'Video podcast')}</b><span>@${esc(v.user)} · TikTok</span></div></button>`).join('')
           : '<p class="empty">No videos yet. Tap + Add and paste a TikTok link.</p>');
     } else if (tab === 'listeners'){
       const it = D.listeners.filter(l => hit([l.name, l.email, l.city, l.card_no].join(' ')));
@@ -322,7 +322,7 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
       h = D.requests.length ? D.requests.map(r => `<button class="row" data-k="${esc(r.id)}" aria-current="${sel === r.id}"><span class="av">${esc(initials(r.name))}</span><div><b>${esc(r.name)}</b><span>${esc(r.plan)} · ${esc(r.phone)} · ${esc(when(r.created_at))}</span></div></button>`).join('')
         : '<p class="empty">No requests yet. When someone picks a plan on the website, it shows up here as well as on WhatsApp.</p>';
     } else {
-      h = plans().map((p, i) => `<button class="row" data-k="${i}" aria-current="${String(sel) === String(i)}"><span class="av">${i + 1}</span><div><b>${esc(p.name)}</b><span>${esc(money(p.now))}/month · was $${esc(p.was)}</span></div></button>`).join('');
+      h = plans().map((p, i) => `<button class="row" data-k="${i}" aria-current="${String(sel) === String(i)}"><span class="av" style="background:#1a0d0e url(../img/vid/${esc(v.id)}.jpg) center/cover">${i + 1}</span><div><b>${esc(p.name)}</b><span>${esc(money(p.now))}/month · was $${esc(p.was)}</span></div></button>`).join('');
     }
     $('list').innerHTML = h;
     const qi = $('q'); if (qi) qi.addEventListener('input', () => { q = qi.value; const pos = qi.selectionStart; renderList(); const q2 = $('q'); q2.focus(); q2.setSelectionRange(pos, pos); });
@@ -444,7 +444,8 @@ form.f,.f{display:grid;gap:14px;max-width:780px}
   }
 
   // ---------- videos (TikTok podcasts) ----------
-  const vids = () => (D.videos || BASE.videos || []).map(v => ({ id: String(v.id), user: String(v.user), title: v.title || '' }));
+  const vids = () => { const b = Object.fromEntries((BASE.videos || []).map(v => [String(v.id), v]));
+    return (D.videos || BASE.videos || []).map(v => { const o = b[String(v.id)] || {}; return { id: String(v.id), user: String(v.user), title: v.title || o.title || '', ...((v.dur || o.dur) ? { dur: v.dur || o.dur } : {}) }; }); };
   const saveVids = (list, msg) => run(() => SB.upsert('settings', { key: 'videos', data: { list } }), msg).then(ok => { if (ok){ D.videos = list; } return ok; });
   async function resolveTikTok(link){
     link = link.trim();

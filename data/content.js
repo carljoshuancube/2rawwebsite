@@ -48,11 +48,11 @@ window.BASE_CONTENT = {
   ],
   // TikTok video podcasts (editable in /admin > Videos). id = the number in the TikTok link.
   videos: [
-    { id: '7711322050765393173', user: 'jaspe.moment' },
-    { id: '7598210004700728631', user: 'openresidency' },
-    { id: '7605163361621249302', user: 'steven' },
-    { id: '7421545943486483742', user: 'trevornoah' },
-    { id: '7310899234398670085', user: 'carljoshuancube' }
+    { id: '7711322050765393173', user: 'jaspe.moment', title: 'Got a podcast idea? We bring it to life in Kinshasa', dur: 22 },
+    { id: '7598210004700728631', user: 'openresidency', title: 'If your podcast isn’t shared in DMs, it’s invisible', dur: 45 },
+    { id: '7605163361621249302', user: 'steven', title: 'Sleep expert Dr Michael Breus: the one tip for perfect sleep', dur: 84 },
+    { id: '7421545943486483742', user: 'trevornoah', title: 'What Now? with Trevor Noah: a new episode is up', dur: 59 },
+    { id: '7310899234398670085', user: 'carljoshuancube', title: 'Fearless at 16: Moments with Nyengeterai', dur: 34 }
   ],
   popular: [8, 0, 10, 2, 9, 3],
   fresh: [6, 5, 4, 1, 7, 2],
