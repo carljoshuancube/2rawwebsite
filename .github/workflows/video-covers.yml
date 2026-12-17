@@ -1,0 +1,48 @@
+# Saves a cover frame for every TikTok video in the 2Raw "Video podcasts" carousel
+# into the website (gh-pages branch, img/vid/<video id>.jpg).
+# Runs when this file changes, once a day, and from the Actions tab ("Run workflow").
+name: Video covers
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/video-covers.yml', 'video-covers-fallback.txt']
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: video-covers, cancel-in-progress: false }
+jobs:
+  covers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: main }
+      - uses: actions/checkout@v4
+        with: { ref: gh-pages, path: site }
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libheif-examples imagemagick jq >/dev/null
+      - name: Download missing covers
+        env:
+          SB_URL: https://ihvgsolbtacwtxrjfboj.supabase.co
+          SB_KEY: sb_publishable_XpWIWxKacYc8HtPHgDMmJw_eumjTdWz
+        run: |
+          set -u
+          cd site; mkdir -p img/vid
+          # videos from the site's built-in list, plus any added in /admin (settings 'videos')
+          grep -oE "id: '[0-9]{6,25}', user: '[A-Za-z0-9._]+'" data/content.js | sed -E "s/id: '([0-9]+)', user: '([^']+)'/\1 \2/" > /tmp/v.txt || true
+          curl -fsS "$SB_URL/rest/v1/settings?select=data&key=eq.videos" -H "apikey: $SB_KEY" \
+            | jq -r '.[0].data.list[]? | "\(.id) \(.user)"' >> /tmp/v.txt 2>/dev/null || true
+          sort -u /tmp/v.txt | while read -r id user; do
+            out="img/vid/$id.jpg"; [ -s "$out" ] && continue
+            echo "== $id @$user"; rm -f /tmp/c.*
+            thumb=$(curl -fsSL -A 'Mozilla/5.0' "https://www.tiktok.com/oembed?url=https://www.tiktok.com/@$user/video/$id" | jq -r '.thumbnail_url // empty' || true)
+            [ -z "$thumb" ] && thumb=$(grep "^$id " ../main/video-covers-fallback.txt 2>/dev/null | cut -d' ' -f2- || true)
+            [ -z "$thumb" ] && { echo "no cover found"; continue; }
+            curl -fsSL -A 'Mozilla/5.0' -o /tmp/c.src "$thumb" || { echo "download failed"; continue; }
+            if file /tmp/c.src | grep -qiE 'heif|heic|ISO Media'; then heif-convert -q 92 /tmp/c.src /tmp/c.png >/dev/null && src=/tmp/c.png; else src=/tmp/c.src; fi
+            convert "$src" -auto-orient -resize '540x960^' -gravity center -extent 540x960 -strip -quality 82 "$out" && echo "saved $out"
+          done
+          git config user.name "2Raw covers bot"; git config user.email "actions@users.noreply.github.com"
+          git add img/vid
+          git diff --cached --quiet && echo "nothing new" || { git commit -qm "Video covers"; git push -q; }
