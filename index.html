@@ -321,6 +321,38 @@ html.dk .pgcar{margin-right:calc(-1 * (var(--mbar) + 10px))}
 /* desktop: the game lives in the side bar too */
 @media (min-width:1024px){html.dk .gbtn{display:none}html.dk .gtab{margin-top:2px}}
 </style>
+<style>
+.fabslot{display:none}
+
+/* phones: 2Raw button floats at the bottom centre; side bar holds sections + game */
+html:not(.dk) .fabslot{display:flex;position:fixed;z-index:15;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0}
+html:not(.dk) .fabslot .dlogo{width:84px;height:84px;margin-top:0}
+html:not(.dk) .fabslot .halo{top:0;left:50%;width:84px;height:84px;margin-left:-42px}
+html:not(.dk) .dock .dslot{display:none}
+html:not(.dk) .stage{padding-bottom:clamp(110px,15vh,130px)}
+html:not(.dk) .pgs{padding-bottom:118px}
+html:not(.dk).gaming .fabslot{z-index:46}
+
+@media (max-width:1023px){
+/* phones: 2Raw button floats at the bottom centre; side bar holds sections + game */
+html.dk .fabslot{display:flex;position:fixed;z-index:15;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0}
+html.dk .fabslot .dlogo{width:84px;height:84px;margin-top:0}
+html.dk .fabslot .halo{top:0;left:50%;width:84px;height:84px;margin-left:-42px}
+html.dk .dock .dslot{display:none}
+html.dk .stage{padding-bottom:clamp(110px,15vh,130px)}
+html.dk .pgs{padding-bottom:118px}
+html.dk.gaming .fabslot{z-index:46}
+}
+/* podcast genre icons: tinted frosted glass */
+.pgi{background:linear-gradient(145deg,color-mix(in srgb,var(--c1) 62%,transparent),color-mix(in srgb,var(--c2) 38%,transparent));
+  backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);
+  border:1px solid color-mix(in srgb,var(--c1) 45%,rgba(255,255,255,.55));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px color-mix(in srgb,var(--c2) 35%,transparent),0 10px 24px rgba(0,0,0,.4),0 0 22px color-mix(in srgb,var(--c1) 35%,transparent)}
+.pgi::after{background:linear-gradient(165deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.08) 38%,transparent 55%)}
+.pgi::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c1) 70%,transparent),transparent 70%);filter:blur(8px);opacity:.9;pointer-events:none}
+.pgi svg{position:relative;z-index:1;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c1) 90%,#fff))}
+.pgi .bdg{z-index:2}
+</style>
 </head>
 <body>
 
@@ -520,6 +552,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     <div class="pgdots" id="pgDots" aria-hidden="true"></div>
   </div>
 </section>
+<div class="dslot fabslot" id="fab"><span class="halo" aria-hidden="true"></span><button class="dlogo" id="fabLogo" aria-pressed="false" aria-label="Play 2Raw live radio"><img src="img/logo.jpg" alt="2Raw"><span class="dplay"><svg id="fIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button></div>
 <nav class="dock" aria-label="Main">
   <div class="dkbrand dkonly"><img src="img/logo.jpg" alt=""><div><b>2Raw</b><span>Online Radio · Live 24/7</span></div></div>
   <button class="tab" data-v="home" aria-current="page"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
@@ -1926,10 +1959,8 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     $('cueWrap').classList.toggle('live', on);
     $('logoBtn').setAttribute('aria-pressed', on);
     $('logoBtn').setAttribute('aria-label', on ? 'Pause 2Raw live radio' : 'Play 2Raw live radio');
-    $('dockLogo').classList.toggle('on', on);
-    $('dockLogo').setAttribute('aria-pressed', on);
-    $('dockLogo').setAttribute('aria-label', on ? 'Pause 2Raw live radio' : 'Play 2Raw live radio');
-    $('dIcon').innerHTML = on ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+    ['dockLogo', 'fabLogo'].forEach(id => { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); $(id).setAttribute('aria-label', on ? 'Pause 2Raw live radio' : 'Play 2Raw live radio'); });
+    $('dIcon').innerHTML = $('fIcon').innerHTML = on ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
     $('pIcon').innerHTML = on ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
     updPlaying();
     $('cue').textContent = on ? (liveFallback ? 'On air · 2Raw jingle (live stream unavailable)' : 'On air now · ' + LIVE_NAME + ' (demo)') : 'Tap the logo to listen live';
@@ -1938,6 +1969,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   function updPlaying(){ document.body.classList.toggle('playing', !!live || (typeof podAudio !== 'undefined' && !podAudio.paused) || (typeof vo !== 'undefined' && !vo.paused)); }
   ['play','pause','ended'].forEach(e => { podAudio.addEventListener(e, updPlaying); vo.addEventListener(e, updPlaying); });
   $('dockLogo').addEventListener('click', () => $('logoBtn').click());
+  $('fabLogo').addEventListener('click', () => $('logoBtn').click());
   $('cueWrap').addEventListener('click', () => $('logoBtn').click());
   let liveFallback = false, liveTimer = 0;
   async function toJingle(){
