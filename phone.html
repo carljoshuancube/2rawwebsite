@@ -11,7 +11,7 @@
 /* Phones and tablets never need this page: send them to the site itself. */
 (function(){
   var desk = matchMedia('(hover:hover) and (pointer:fine)').matches && Math.max(screen.width, screen.height) >= 1024;
-  if (!desk || window.top !== window.self) location.replace('index.html' + location.hash);
+  if (!desk) location.replace('index.html?framed=1' + location.hash);
 })();
 </script>
 <style>

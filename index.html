@@ -13,7 +13,14 @@
   var desk = matchMedia('(hover:hover) and (pointer:fine)').matches && Math.max(screen.width, screen.height) >= 1024;
   var de = document.documentElement;
   if (framed){ de.classList.add('framed'); return; }
-  if (desk && pref === 'mobile'){ location.replace('phone.html' + location.hash); return; }
+  // Never bounce twice in a row (guards against redirect loops), and don't redirect inside another site's frame (e.g. a preview window).
+  var inFrame = false; try { inFrame = window.top !== window.self; } catch(e){ inFrame = true; }
+  var last = 0; try { last = +sessionStorage.getItem('2raw-bounce') || 0; } catch(e){}
+  if (desk && pref === 'mobile' && !inFrame && Date.now() - last > 5000){
+    try { sessionStorage.setItem('2raw-bounce', String(Date.now())); } catch(e){}
+    location.replace('phone.html' + location.hash); return;
+  }
+  if (desk && pref === 'mobile') de.classList.add('framed');
   if (desk) de.classList.add('dk');
 })();
 </script>
