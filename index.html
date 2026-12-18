@@ -210,7 +210,7 @@ html.podsopen .stage .s1,html.podsopen .stage .slides,html.podsopen .stage .hero
 .pgv[hidden]{display:none}
 #pgHome{overflow-y:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}#pgHome::-webkit-scrollbar{display:none}
 .pgrid{gap:18px 14px}
-@media (max-height:760px){.pgh{margin:0 0 12px}.pgh h2{font-size:26px}.pgi{width:clamp(54px,16vw,64px)}.pgrid{gap:12px 12px}}
+
 .pgh{text-align:center;margin:6px 0 22px}
 .pgh h2{margin:0;font-size:30px;letter-spacing:-.01em;text-shadow:0 2px 16px rgba(0,0,0,.6)}
 .pgh p{margin:4px 0 0;font-size:13.5px;color:#eadadc;text-shadow:0 1px 8px rgba(0,0,0,.7)}
@@ -355,6 +355,11 @@ html.dk.gaming .fabslot{z-index:46}
 .pgi::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c1) 70%,transparent),transparent 70%);filter:blur(8px);opacity:.9;pointer-events:none}
 .pgi svg{position:relative;z-index:1;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c1) 90%,#fff))}
 .pgi .bdg{z-index:2}
+</style>
+<style>
+/* 15 genre icons: size them by screen height so all 5 rows fit */
+@media (max-height:760px){.pgs .pgh{margin:0 0 10px}.pgs .pgh h2{font-size:24px}.pgs .pgh p{font-size:12.5px}.pgs .pgi{width:clamp(46px,calc((100svh - 300px) / 5 - 12px),64px)}.pgs .pgrid{gap:8px 12px}.pgs .pga{gap:4px}.pgs .pga span.l{font-size:11.5px}}
+@media (min-width:1024px){html.dk .pgs .pgh{margin:0 0 18px}html.dk .pgs .pgh h2{font-size:34px}html.dk .pgs .pgi{width:clamp(60px,calc((100vh - 300px) / 5 - 22px),104px)}html.dk .pgs .pgrid{gap:14px 34px;width:auto;justify-content:center;grid-template-columns:repeat(3,auto)}html.dk .pgs .pga span.l{font-size:13.5px}}
 </style>
 </head>
 <body>
