@@ -22,8 +22,11 @@ body{background:radial-gradient(900px 600px at 30% 0%,rgba(229,9,20,.28),transpa
 .side h1{margin:0;font-size:34px;line-height:1.05}
 .side p{margin:0;color:#c4b2b5}
 .vtog{display:flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);width:max-content}
-.vtog button{min-height:40px;padding:0 20px;border:0;border-radius:999px;background:none;color:#c4b2b5;font:inherit;font-weight:700;cursor:pointer}
-.vtog button[aria-pressed=true]{background:#fff;color:#1a0a0c}
+.vtog{gap:4px}
+.vtog button{width:52px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:#c4b2b5;cursor:pointer;display:grid;place-items:center}
+.vtog button:hover{color:#ff3b4a}
+.vtog button[aria-pressed=true]{background:rgba(229,9,20,.22);color:#ff3b4a;box-shadow:inset 0 0 0 1px rgba(255,80,80,.45),0 0 14px rgba(229,9,20,.45)}
+.vtog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .vtog button:focus-visible{outline:2px solid #f0b552;outline-offset:2px}
 .phone{position:relative;flex:none;height:min(calc(100vh - 40px),900px);aspect-ratio:400/860;border-radius:46px;padding:12px;background:linear-gradient(160deg,#2a1a1d,#0d0809);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 100px rgba(0,0,0,.7),0 0 80px rgba(229,9,20,.18)}
 .phone::before{content:"";position:absolute;z-index:2;top:20px;left:50%;width:96px;height:26px;margin-left:-48px;border-radius:14px;background:#000}
@@ -36,7 +39,7 @@ body{background:radial-gradient(900px 600px at 30% 0%,rgba(229,9,20,.28),transpa
     <img src="img/logo.jpg" alt="2Raw">
     <h1>Mobile view</h1>
     <p>This is how 2Raw looks on a phone. Everything works here: tap the logo to listen live.</p>
-    <div class="vtog" role="group" aria-label="Layout"><button type="button" id="toDesk" aria-pressed="false">Desktop</button><button type="button" aria-pressed="true">Mobile</button></div>
+    <div class="vtog" role="group" aria-label="Layout"><button type="button" id="toDesk" aria-pressed="false" aria-label="Desktop view" title="Desktop view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" aria-pressed="true" aria-label="Mobile view" title="Mobile view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button></div>
     <p style="font-size:13px">Phones always get this layout. On a computer, your choice is remembered.</p>
   </div>
   <div class="phone"><iframe id="app" title="2Raw Online Radio, mobile view" allow="autoplay; fullscreen; clipboard-write; web-share; encrypted-media; picture-in-picture"></iframe></div>

@@ -80,9 +80,11 @@ html.dk .dkacct:hover{background:rgba(255,255,255,.06)}
 html.dk .dkav{width:50px;height:50px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12)}
 html.dk .dkacct.in .dkav{background:linear-gradient(135deg,#ffd7a8,#f08a5a);color:#2a1015;border:0}
 html.dk .dkacct b{display:block;font-size:14px}html.dk .dkacct small{display:block;font-size:11.5px;color:var(--mute)}
-html.dk .vtog{transition:opacity .25s}
-html.dk .dock:not(:hover):not(:has(:focus-visible)) .vtog{opacity:0;pointer-events:none}
-html.dk.navx .dock .vtog{opacity:1!important;pointer-events:auto!important}
+html.dk .dkfoot .vtog{flex-direction:column;width:50px;gap:4px;padding:4px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+html.dk .dkfoot .vtog button{flex:none;width:40px;height:40px;min-height:0;padding:0;border-radius:14px;display:grid;place-items:center;color:rgba(255,255,255,.7)}
+html.dk .dkfoot .vtog button:hover{color:#ff3b4a;background:rgba(255,255,255,.06)}
+html.dk .dkfoot .vtog button[aria-pressed=true]{background:rgba(229,9,20,.22);color:#ff3b4a;box-shadow:inset 0 0 0 1px rgba(255,80,80,.45),0 0 14px rgba(229,9,20,.45);filter:drop-shadow(0 0 4px rgba(255,40,60,.7))}
+.vtog svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html.dk .dkpin{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 13px;border:0;border-radius:14px;background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 html.dk .dkpin svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:transform .3s}
 html.dk.navx .dkpin svg{transform:rotate(180deg)}
@@ -385,7 +387,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   <button class="tab" data-v="you"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="badge" id="youBadge" hidden></span></span>You</button>
   <div class="dkfoot dkonly">
     <button class="dkacct" id="dkAcct" type="button"><span class="dkav" id="dkAv">👤</span><span><b id="dkAccT">Log in</b><small id="dkAccS">Create an account or sign in</small></span></button>
-    <div class="vtog" role="group" aria-label="Layout"><button type="button" data-view="desktop" aria-pressed="true">Desktop</button><button type="button" data-view="mobile" aria-pressed="false">Mobile</button></div>
+    <div class="vtog" role="group" aria-label="Layout"><button type="button" data-view="desktop" aria-pressed="true" aria-label="Desktop view" title="Desktop view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" data-view="mobile" aria-pressed="false" aria-label="Mobile view" title="Mobile view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button></div>
     <button class="dkpin" id="dkPin" type="button" aria-expanded="false" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><span>Close menu</span></button>
   </div>
 </nav>
