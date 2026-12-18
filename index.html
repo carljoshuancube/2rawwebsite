@@ -3,6 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* Layout: computers get the desktop layout; phones and tablets get the mobile layout.
+   On a computer, a toggle can switch to the mobile layout, shown in a phone frame (phone.html). */
+(function(){
+  var q = new URLSearchParams(location.search), framed = q.has('framed'), pref = null;
+  try { pref = localStorage.getItem('2raw-view'); } catch(e){}
+  var v = q.get('view'); if (v === 'desktop' || v === 'mobile'){ pref = v; try { localStorage.setItem('2raw-view', v); } catch(e){} }
+  var desk = matchMedia('(hover:hover) and (pointer:fine)').matches && Math.max(screen.width, screen.height) >= 1024;
+  var de = document.documentElement;
+  if (framed){ de.classList.add('framed'); return; }
+  if (desk && pref === 'mobile'){ location.replace('phone.html' + location.hash); return; }
+  if (desk) de.classList.add('dk');
+})();
+</script>
+
 <title>2Raw Online Radio</title>
 <meta name="claude:search" content="Single-screen home page for an online radio station that opens with a full-screen intro video and an Enter website banner with a dark, red-glowing look. A large glowing logo button in the centre starts the live stream, and a frosted glass dock at the bottom holds Home, News, Library and You around a raised logo play button; News opens a drawer with a headline carousel, section rows of story thumbnails and a full-screen story reader with a newsreader voice-over, a WhatsApp share button and a share button that makes a 9:16 story image; Library opens a drawer with a podcast cover carousel, search, most popular and brand new lists, and a full-screen player with a playhead; You opens a drawer with a profile, loyalty card, points, listening stats, favourites and a shared Note Invaders leaderboard. Finished tracks roll on to the next podcast automatically. A game button on the right lays Note Invaders over the site, an arcade shooter where a spaceship blasts falling musical notes and fights a sponsor-branded mothership boss that drops power-ups while the radio plays. On phones the hero is a full-screen slideshow of people listening on their phones in red light. Similar to a music streaming app start screen.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,6 +42,118 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,syste
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--red2);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<style>
+/* ======== desktop layout (computers only; html.dk is set before the page draws) ======== */
+.dkonly{display:none!important}
+@media (min-width:1024px){
+html.dk{--sb:272px}
+html.dk .dkonly{display:revert!important}
+html.dk,html.dk body{height:auto;min-height:100%;overflow-y:auto;overflow-x:hidden}
+/* sidebar */
+html.dk .dock{left:16px;top:16px;bottom:16px;transform:none;width:calc(var(--sb) - 32px);display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:18px 14px;border-radius:26px;z-index:30;overflow-y:auto;scrollbar-width:none}
+html.dk .dock::after{display:none}
+html.dk .dkbrand{order:0;display:flex!important;align-items:center;gap:12px;padding:2px 6px 16px}
+html.dk .dkbrand img{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,80,80,.45),0 0 18px rgba(229,9,20,.45)}
+html.dk .dkbrand b{display:block;font-size:19px;line-height:1.1}html.dk .dkbrand span{font-size:12px;color:var(--mute)}
+html.dk .dslot{order:1;display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:14px;border-radius:20px;background:linear-gradient(135deg,rgba(229,9,20,.25),rgba(229,9,20,.05));border:1px solid rgba(255,80,80,.3)}
+html.dk .dlogo{width:58px!important;height:58px!important;margin-top:0!important;flex:none}
+html.dk .dslot .halo{top:12px;left:12px;width:58px;height:58px;margin-left:0}
+html.dk .dklive{display:block!important;flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;color:#fff;cursor:pointer;font:inherit}
+html.dk .dklive b{display:block;font-size:15px}html.dk .dklive small{display:block;font-size:12px;color:#e9c7c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.dk .tab{order:2;flex-direction:row;justify-content:flex-start;gap:12px;padding:6px 10px;border-radius:16px;font-size:15px;min-height:52px}
+html.dk .tab:hover{background:rgba(255,255,255,.05)}
+html.dk .tab[aria-current=page]{background:rgba(229,9,20,.14);box-shadow:inset 0 0 0 1px rgba(255,80,80,.3)}
+html.dk .tab .ic{width:40px;height:40px}
+html.dk .dkfoot{order:3;margin-top:auto;display:grid!important;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+html.dk .dkacct{display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#fff;cursor:pointer;text-align:left;font:inherit}
+html.dk .dkacct:hover{background:rgba(255,255,255,.07)}
+html.dk .dkav{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(255,255,255,.1)}
+html.dk .dkacct.in .dkav{background:linear-gradient(135deg,#ffd7a8,#f08a5a);color:#2a1015}
+html.dk .dkacct b{display:block;font-size:14px}html.dk .dkacct small{display:block;font-size:11.5px;color:var(--mute)}
+.vtog{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.vtog button{flex:1;min-height:34px;border:0;border-radius:999px;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.vtog button[aria-pressed=true]{background:#fff;color:#1a0a0c}
+html.dk .actab{display:none!important}
+html.dk .scrim{display:none}
+/* home */
+html.dk .stage{height:auto;min-height:100vh;padding:16px 28px 40px calc(var(--sb) + 12px);display:block;overflow:visible}
+html.dk .stage>*:not(.dkhome){display:none!important}
+html.dk .dkhome{display:grid!important;gap:34px;max-width:1500px}
+.dkhero{position:relative;min-height:clamp(380px,52vh,560px);border-radius:30px;overflow:hidden;display:flex;align-items:center;padding:clamp(28px,4vw,64px);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(229,9,20,.12)}
+.dkslides,.dkslides i{position:absolute;inset:0}
+.dkslides i{background-size:cover;background-position:center 30%;opacity:0;transform:scale(1.06);transition:opacity 1.4s ease,transform 7s ease}
+.dkslides i.on{opacity:1;transform:scale(1)}
+.dkhero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,3,4,.94) 0%,rgba(8,3,4,.78) 38%,rgba(8,3,4,.25) 70%,rgba(8,3,4,.55) 100%),linear-gradient(0deg,rgba(8,3,4,.7),transparent 40%)}
+.dkhtx{position:relative;z-index:1;max-width:560px}
+.dkeye{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#f3c9cb}
+.dkdot{width:10px;height:10px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 4px rgba(255,59,59,.25),0 0 14px #ff3b3b;animation:dkpulse 1.6s infinite}
+@keyframes dkpulse{50%{box-shadow:0 0 0 8px rgba(255,59,59,0),0 0 20px #ff3b3b}}
+.dkhtx h1{margin:0;font-size:clamp(44px,5vw,76px);line-height:1;letter-spacing:-.02em}
+.dkcue{margin:16px 0 0;font-size:16px;color:#e6d8d9}
+.dkbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.dkbtn{min-height:50px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none;backdrop-filter:blur(8px)}
+.dkbtn:hover{background:rgba(255,255,255,.16)}
+.dkbtn.main{border:0;background:linear-gradient(180deg,#ff3b3b,#c4060f);box-shadow:0 10px 30px rgba(229,9,20,.45)}
+.dkbtn.main:hover{filter:brightness(1.1)}
+.dkbtn svg{width:18px;height:18px;fill:#fff}
+.dkorb{position:absolute;z-index:1;right:clamp(28px,6vw,110px);top:50%;transform:translateY(-50%);width:clamp(190px,18vw,270px);aspect-ratio:1;border-radius:50%;border:0;padding:0;background:none;cursor:pointer}
+.dkorb img{position:relative;width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 4px rgba(255,80,80,.5),0 0 60px rgba(229,9,20,.7)}
+.dkring{position:absolute;inset:-18px;border-radius:50%;border:2px solid rgba(255,80,80,.45);animation:dkring 2.4s infinite}
+.playing .dkring{border-color:#ffb02e;box-shadow:0 0 40px rgba(255,140,0,.6);animation-duration:1.2s}
+@keyframes dkring{0%{transform:scale(.92);opacity:1}100%{transform:scale(1.18);opacity:0}}
+.dkorb:hover img{box-shadow:0 0 0 4px #ff6b6b,0 0 80px rgba(229,9,20,.9)}
+@media (max-width:1240px){.dkorb{display:none}}
+.dkrow{display:grid;gap:14px}
+.dkrh{display:flex;align-items:baseline;gap:12px}.dkrh h2{margin:0;font-size:24px;flex:1}.dkrh a{color:#ff8a8a;font-weight:700;text-decoration:none;font-size:14px}.dkrh a:hover{text-decoration:underline}
+.dkgrid{display:grid;gap:16px}
+.dkgrid.news{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dkgrid.pods{grid-template-columns:repeat(6,minmax(0,1fr))}
+.dkgrid.vids{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:1300px){.dkgrid.news{grid-template-columns:repeat(3,minmax(0,1fr))}.dkgrid.news>:nth-child(4){display:none}.dkgrid.pods{grid-template-columns:repeat(4,minmax(0,1fr))}.dkgrid.pods>:nth-child(n+5){display:none}}
+.dkcard{display:flex;flex-direction:column;gap:10px;padding:0;border:0;background:none;color:#fff;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.dkcard .im{position:relative;display:block;border-radius:18px;overflow:hidden;background:#1b0c0e;border:1px solid var(--line)}
+.dkcard img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.dkcard:hover img{transform:scale(1.05)}
+.dkgrid.news .im{aspect-ratio:16/10}.dkgrid.pods .im{aspect-ratio:1}.dkgrid.vids .im{aspect-ratio:9/16}
+.dkcard b{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dkcard small{font-size:13px;color:var(--mute);margin-top:-4px}
+.dkcard .tagc{position:absolute;left:10px;top:10px;font-size:11px;font-weight:800;background:var(--red);color:#fff;border-radius:999px;padding:3px 9px}
+.dkcard .pl{position:absolute;right:10px;bottom:10px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(229,9,20,.92);box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;transform:translateY(6px);transition:.25s}
+.dkcard:hover .pl,.dkcard:focus-visible .pl{opacity:1;transform:none}
+.dkcard .pl svg{width:16px;height:16px;fill:#fff;margin-left:2px}
+.dkcard:focus-visible{outline:none}.dkcard:focus-visible .im{outline:2px solid var(--gold);outline-offset:3px}
+.dkfootnote{color:var(--dim,#8a767a);font-size:13px;padding:10px 0 20px;border-top:1px solid var(--line)}
+/* News, Library and You become full pages beside the sidebar */
+html.dk .drawer,html.dk #lib,html.dk #news{left:var(--sb);right:0;top:0;bottom:0;width:auto;height:auto;max-height:none;border-radius:0;border:0;border-left:1px solid var(--line);transform:translateX(30px);opacity:0;visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s .35s;box-shadow:none;background:linear-gradient(180deg,#160a0c,#0a0506 50%)}
+html.dk.open #drawer,html.dk.libopen #lib,html.dk.newsopen #news{transform:none;opacity:1;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
+html.dk .drawer .grab{display:none}
+html.dk .lhead{padding:30px clamp(24px,3vw,48px) 14px}
+html.dk .lhead h2{font-size:34px}
+html.dk .dhead{padding:20px clamp(24px,3vw,48px) 10px;touch-action:auto}
+html.dk .drawer .dbody{padding:6px clamp(24px,3vw,48px) 60px}
+html.dk .car,html.dk .pop,html.dk .nsec,html.dk .vcar{margin:0;padding-inline:0;scroll-padding-inline:0}
+html.dk .cov{height:min(520px,58vh);max-width:none}
+html.dk #nsecs .nsec{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));overflow:visible}
+html.dk .nth{width:auto}
+html.dk .pop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible}
+html.dk .th{width:auto}
+html.dk .rows{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+html.dk .vcard{width:190px}
+html.dk #drawer .dbody{width:100%;max-width:1000px;margin:0 auto}
+html.dk #drawer .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* story reader, player bar */
+html.dk .reader{left:var(--sb)}
+html.dk .player{left:var(--sb)}
+html.dk .reader .rhero{height:56vh}
+html.dk .reader .rhead,html.dk .reader .rlisten,html.dk .reader .rbody{max-width:820px;margin-left:auto;margin-right:auto}
+html.dk .rtop{left:var(--sb)}
+html.dk .mini{top:auto;bottom:20px;left:calc(var(--sb) + 12px);transform:translateY(8px);width:420px}
+html.dk .mini.on{transform:none}
+html.dk .acd{left:calc(var(--sb) - 4px);top:16px;bottom:16px;border-radius:26px;border-left:1px solid rgba(255,255,255,.14);transform:translateX(-16px);opacity:0;visibility:hidden;transition:transform .35s,opacity .3s,visibility 0s .35s}
+html.dk.acopen .acd,html.dk .acopen .acd,.acopen html.dk .acd{transform:none;opacity:1;visibility:visible;transition:transform .35s,opacity .3s}
+}
 </style>
 </head>
 <body>
@@ -108,6 +235,23 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
 }
 </style>
 <main class="stage">
+  <div class="dkhome dkonly" id="dkHome">
+    <section class="dkhero" aria-label="2Raw live">
+      <div class="dkslides" aria-hidden="true"><i style="background-image:url(img/hero-1.jpg)" class=on></i><i style="background-image:url(img/hero-2.jpg)"></i><i style="background-image:url(img/hero-3.jpg)"></i><i style="background-image:url(img/hero-4.jpg)"></i><i style="background-image:url(img/hero-5.jpg)"></i><i style="background-image:url(img/hero-6.jpg)"></i><i style="background-image:url(img/hero-7.jpg)"></i><i style="background-image:url(img/hero-8.jpg)"></i></div>
+      <div class="dkhtx">
+        <p class="dkeye"><span class="dkdot"></span>2Raw Online Radio · Live 24/7</p>
+        <h1>Global sound.<br>Real music.</h1>
+        <p class="dkcue" id="dkCue">Tap Listen live to tune in.</p>
+        <div class="dkbtns"><button class="dkbtn main" id="dkPlay" type="button"><svg viewBox="0 0 24 24" id="dkPlayIco"><path d="M8 5v14l11-7z"/></svg><span id="dkPlayT">Listen live</span></button>
+          <a class="dkbtn" href="#library">Browse podcasts</a><a class="dkbtn" href="#news">Read the news</a></div>
+      </div>
+      <button class="dkorb" id="dkOrb" type="button" aria-label="Play 2Raw live radio"><span class="dkring" aria-hidden="true"></span><img src="img/logo.jpg" alt=""></button>
+    </section>
+    <section class="dkrow"><div class="dkrh"><h2>Top stories</h2><a href="#news">All news →</a></div><div class="dkgrid news" id="dkNews"></div></section>
+    <section class="dkrow"><div class="dkrh"><h2>Popular podcasts</h2><a href="#library">Library →</a></div><div class="dkgrid pods" id="dkPods"></div></section>
+    <section class="dkrow"><div class="dkrh"><h2>Video podcasts</h2><a href="#library">Watch more →</a></div><div class="dkgrid vids" id="dkVids"></div></section>
+    <footer class="dkfootnote">© 2026 2Raw Online Radio · www.2raw.live · Launching 19 December</footer>
+  </div>
   <div class="hero" aria-hidden="true"><div class="slide s1 on"></div><div class="slide s2"></div><div class="slide s3"></div><div class="slide s4"></div><div class="slide s5"></div><div class="slide s6"></div><div class="slide s7"></div><div class="slide s8"></div>
     <div class="pips"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   <div class="status" aria-live="polite"><span class="dot"></span><span>2RAW</span><span class="rule"></span><span class="count" id="count">01 / 05</span></div>
@@ -199,11 +343,16 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
 @media(prefers-reduced-motion:reduce){.halo{animation:none;box-shadow:0 0 0 3px rgba(255,59,59,.6),0 0 30px rgba(229,9,20,.7)}.playing .halo::before{animation:none}}
 </style>
 <nav class="dock" aria-label="Main">
+  <div class="dkbrand dkonly"><img src="img/logo.jpg" alt=""><div><b>2Raw</b><span>Online Radio · Live 24/7</span></div></div>
   <button class="tab" data-v="home" aria-current="page"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
   <button class="tab" data-v="news"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v10a2 2 0 0 1-4 0"/><path d="M7 9h7M7 13h7M7 17h4"/></svg></span>News</button>
-  <div class="dslot"><span class="halo" aria-hidden="true"></span><button class="dlogo" id="dockLogo" aria-pressed="false" aria-label="Play 2Raw live radio"><img src="img/logo.jpg" alt="2Raw"><span class="dplay"><svg id="dIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+  <div class="dslot"><span class="halo" aria-hidden="true"></span><button class="dlogo" id="dockLogo" aria-pressed="false" aria-label="Play 2Raw live radio"><img src="img/logo.jpg" alt="2Raw"><span class="dplay"><svg id="dIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button><button class="dklive dkonly" id="dkLive" type="button"><b id="dkLiveT">Listen live</b><small id="dkLiveS">Tap to tune in</small></button></div>
   <button class="tab" data-v="library"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 4v16M9.5 4v16M14 5l4.5 15"/></svg></span>Library</button>
   <button class="tab" data-v="you"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="badge" id="youBadge" hidden></span></span>You</button>
+  <div class="dkfoot dkonly">
+    <button class="dkacct" id="dkAcct" type="button"><span class="dkav" id="dkAv">👤</span><span><b id="dkAccT">Log in</b><small id="dkAccS">Create an account or sign in</small></span></button>
+    <div class="vtog" role="group" aria-label="Layout"><button type="button" data-view="desktop" aria-pressed="true">Desktop</button><button type="button" data-view="mobile" aria-pressed="false">Mobile</button></div>
+  </div>
 </nav>
 
 <style>
@@ -973,7 +1122,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('shm').classList.contains('on')) closeShare(); else if (readerOpen) closeStory(); else if (playerOpen) closePlayer(); else closeDrawer(); });
   // Swipe the header down to close
   let y0 = null;
-  $('dhead').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; y0 = e.clientY; $('drawer').style.transition = 'none'; $('dhead').setPointerCapture(e.pointerId); });
+  $('dhead').addEventListener('pointerdown', e => { if (e.target.closest('button') || DK()) return; y0 = e.clientY; $('drawer').style.transition = 'none'; $('dhead').setPointerCapture(e.pointerId); });
   $('dhead').addEventListener('pointermove', e => { if (y0 === null) return; $('drawer').style.transform = `translate(-50%,${Math.max(0, e.clientY - y0)}px)`; });
   $('dhead').addEventListener('pointerup', e => { if (y0 === null) return; const d = e.clientY - y0; y0 = null; $('drawer').style.transition = ''; $('drawer').style.transform = ''; if (d > 90) closeDrawer(); });
 
@@ -1240,6 +1389,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
   const isFav = i => podFav.includes(i);
   function renderCar(){
+    dkSoon();
     $('car').innerHTML = pods.filter(p => !p.hidden).map(p => `<article class="cov" data-open="${p.id}" aria-label="${esc(p.t)}"><img src="${p.img}" alt="" loading="lazy">
       <div class="cinfo"><span class="cat">${esc(p.c)}</span><h3>${esc(p.t)}</h3><span class="meta">${p.m} min · ${plays('podcast:' + p.key) || 'New episode'}</span>
       <div class="acts"><button class="pbtn" data-open="${p.id}" aria-label="Play ${esc(p.t)}"><svg viewBox="0 0 24 24">${PLAY}</svg></button>
@@ -1340,6 +1490,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   const isSaved = i => saved.includes(i);
   const READ = '<path d="M5 12h14M13 6l6 6-6 6"/>';
   function renderNewsCar(){
+    dkSoon();
     $('ncar').innerHTML = topIds.map(i => news[i]).map(n => `<article class="cov" data-read="${n.id}" aria-label="${esc(n.t)}"><img src="${n.img}" alt="" loading="lazy"${n.pos ? ` style="object-position:${n.pos}"` : ''}>
       <div class="cinfo"><span class="cat">${esc(n.sec)}</span><h3>${esc(n.t)}</h3><span class="meta">${n.r} min read${cnt('news:' + n.key, 'view')} · ${esc(byline(n))}</span>
       <div class="acts"><button class="pbtn rd" data-read="${n.id}" aria-label="Read ${esc(n.t)}"><svg viewBox="0 0 24 24">${READ}</svg></button>
@@ -1596,6 +1747,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     $('pIcon').innerHTML = on ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
     updPlaying();
     $('cue').textContent = on ? (liveFallback ? 'On air · 2Raw jingle (live stream unavailable)' : 'On air now · ' + LIVE_NAME + ' (demo)') : 'Tap the logo to listen live';
+    if (typeof dkLiveSync === 'function') dkLiveSync(on);
   }
   function updPlaying(){ document.body.classList.toggle('playing', !!live || (typeof podAudio !== 'undefined' && !podAudio.paused) || (typeof vo !== 'undefined' && !vo.paused)); }
   ['play','pause','ended'].forEach(e => { podAudio.addEventListener(e, updPlaying); vo.addEventListener(e, updPlaying); });
@@ -2301,6 +2453,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     if (on){ $('acIni').textContent = ini; $('acctWho').textContent = acct.name; $('acPts').textContent = (+acct.balance || 0).toLocaleString();
       const t = tierOf(acct.lifetime); $('acTier').textContent = t.n + ' card' + (acct.card_no ? ' · ' + acct.card_no : ''); }
     $('acTab').setAttribute('aria-label', document.body.classList.contains('acopen') ? 'Close account drawer' : (on ? 'Open your 2Raw account' : 'Log in or create an account'));
+    $('dkAcct').classList.toggle('in', on); $('dkAv').textContent = on ? ini : '👤'; $('dkAccT').textContent = on ? acct.name : 'Log in'; $('dkAccS').textContent = on ? (+acct.balance || 0).toLocaleString() + ' points · ' + tierOf(acct.lifetime).n : 'Create an account or sign in';
   }
   const auMsg = (t, err) => { $('auMsg').textContent = t; $('auMsg').className = 'shs' + (err ? ' err' : ''); };
   $('acTab').addEventListener('click', () => acToggle());
@@ -2395,6 +2548,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   const vMeta = store.get('vmeta', {});
   const vUrl = v => `https://www.tiktok.com/@${v.user}/video/${v.id}`;
   function renderVideos(){
+    dkSoon();
     const el = $('vcar'); if (!el) return;
     el.innerHTML = videos.map((v, i) => { const m = vMeta[v.id] || {}, title = v.title || m.t || 'Video podcast';
       // cover frame saved on the site (img/vid/<id>.jpg), else TikTok's own preview, else the branded card
@@ -2455,6 +2609,45 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     } catch(e){}
   }
   loadCounts(); setInterval(loadCounts, 180000);
+
+
+  // ================= desktop layout =================
+  function DK(){ return document.documentElement.classList.contains('dk') && innerWidth >= 1024; }
+  function dkSoon(){ clearTimeout(dkSoon.t); dkSoon.t = setTimeout(() => { try { renderDkHome(); } catch(e){ console.error('dkhome', e); } }, 0); }
+  function renderDkHome(){
+    if (!document.documentElement.classList.contains('dk')) return;
+    const top = (typeof topIds !== 'undefined' && topIds.length ? topIds : news.map((n, i) => i)).map(i => news[i]).filter(n => n && !n.hidden).slice(0, 4);
+    $('dkNews').innerHTML = top.map(n => `<button class="dkcard" data-dkread="${n.id}"><span class="im"><img src="${n.img}" alt="" loading="lazy"${n.pos ? ` style="object-position:${n.pos}"` : ''}><span class="tagc">${esc(n.sec)}</span></span><b>${esc(n.t)}</b><small>${n.r} min read${cnt('news:' + n.key, 'view')}</small></button>`).join('');
+    const pp = [...popular, ...pods.map(p => p.id)].filter((v, i, a) => a.indexOf(v) === i).map(i => pods[i]).filter(p => p && !p.hidden).slice(0, 6);
+    $('dkPods').innerHTML = pp.map(p => `<button class="dkcard" data-dkpod="${p.id}"><span class="im"><img src="${p.img}" alt="" loading="lazy"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span><b>${esc(p.t)}</b><small>${esc(p.c)} · ${p.m} min${cnt('podcast:' + p.key, 'play')}</small></button>`).join('');
+    $('dkVids').innerHTML = videos.slice(0, 5).map((v, i) => `<button class="dkcard" data-dkvid="${i}"><span class="im"><img src="img/vid/${v.id}.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span><b>${esc(v.title || 'Video podcast')}</b><small>@${esc(v.user)}${cnt('video:' + v.id, 'play')}</small></button>`).join('');
+  }
+  $('dkHome').addEventListener('click', e => {
+    const r = e.target.closest('[data-dkread]'); if (r){ openStory(+r.dataset.dkread); return; }
+    const p = e.target.closest('[data-dkpod]'); if (p){ playPod(+p.dataset.dkpod, true); return; }
+    const v = e.target.closest('[data-dkvid]'); if (v){ openVideo(+v.dataset.dkvid); return; }
+  });
+  function dkLiveSync(on){
+    $('dkPlayT').textContent = on ? 'Pause' : 'Listen live';
+    $('dkPlayIco').innerHTML = on ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+    $('dkCue').textContent = on ? $('cue').textContent : 'Tap Listen live to tune in.';
+    $('dkLiveT').textContent = on ? 'On air now' : 'Listen live'; $('dkLiveS').textContent = on ? (liveFallback ? '2Raw jingle' : LIVE_NAME + ' · demo') : 'Tap to tune in';
+    $('dkOrb').setAttribute('aria-label', on ? 'Pause 2Raw live radio' : 'Play 2Raw live radio');
+  }
+  ['dkPlay', 'dkOrb', 'dkLive'].forEach(id => $(id).addEventListener('click', () => $('logoBtn').click()));
+  $('dkAcct').addEventListener('click', () => acToggle());
+  document.querySelectorAll('.vtog [data-view]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.view === 'desktop') return;
+    try { localStorage.setItem('2raw-view', 'mobile'); } catch(e){}
+    try { flushPlay(true); } catch(e){}
+    location.href = 'phone.html' + location.hash;
+  }));
+  if (document.documentElement.classList.contains('dk')){
+    renderDkHome();
+    const sl = [...document.querySelectorAll('.dkslides i')]; let si = 0;
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => { if (document.hidden) return; sl[si].classList.remove('on'); si = (si + 1) % sl.length; sl[si].classList.add('on'); }, 6500);
+    if (!HOSTED) $('dkAcct').hidden = true;
+  }
 
 }
 </script>
