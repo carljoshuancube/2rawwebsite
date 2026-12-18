@@ -838,7 +838,9 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
 <script>
 {
   // Paste the station's live stream URL here (MP3/AAC) when it is ready.
-  const STREAM_URL = 'audio/2raw-jingle.mp3'; // demo track: swap for the live stream link at launch
+  const STREAM_URL = 'audio/2raw-jingle.mp3'; // 2Raw jingle: fallback audio
+  // Live radio behind the logo. Demo: Radio Free Africa (Tanzania), public stream listed on Zeno.fm. Swap for the 2Raw stream at launch.
+  const LIVE_URL = 'https://s3.radio.co/s8df0149e0/listen', LIVE_NAME = 'Radio Free Africa';
   const views = [
     {id:'home',   t:'Home',    s:'Picked up exactly where you left it.'},
     {id:'news',   t:'News',    s:'Headlines from the 2Raw newsroom.'},
@@ -1593,20 +1595,33 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     $('dIcon').innerHTML = on ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
     $('pIcon').innerHTML = on ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
     updPlaying();
-    $('cue').textContent = on ? (STREAM_URL ? 'On air now · 2Raw demo' : 'On air · stream link coming soon') : 'Tap the logo to listen live';
+    $('cue').textContent = on ? (liveFallback ? 'On air · 2Raw jingle (live stream unavailable)' : 'On air now · ' + LIVE_NAME + ' (demo)') : 'Tap the logo to listen live';
   }
   function updPlaying(){ document.body.classList.toggle('playing', !!live || (typeof podAudio !== 'undefined' && !podAudio.paused) || (typeof vo !== 'undefined' && !vo.paused)); }
   ['play','pause','ended'].forEach(e => { podAudio.addEventListener(e, updPlaying); vo.addEventListener(e, updPlaying); });
   $('dockLogo').addEventListener('click', () => $('logoBtn').click());
   $('cueWrap').addEventListener('click', () => $('logoBtn').click());
+  let liveFallback = false, liveTimer = 0;
+  async function toJingle(){
+    if (!live || liveFallback) return;
+    liveFallback = true; clearTimeout(liveTimer);
+    audio.src = STREAM_URL; setLive(true);
+    try { await audio.play(); } catch(e){ $('cue').textContent = 'Audio unavailable right now'; }
+  }
   $('logoBtn').addEventListener('click', async () => {
-    if (live){ if (audio) audio.pause(); setLive(false); return; }
+    if (live){ if (audio){ audio.pause(); if (!liveFallback) audio.removeAttribute('src'), audio.load(); } setLive(false); return; }
+    if (!audio){
+      audio = new Audio(); audio.preload = 'none';
+      audio.addEventListener('ended', () => { if (liveFallback){ setLive(false); playPod(Math.max(0, pods.findIndex(p => !p.hidden)), false); } });
+      audio.addEventListener('error', () => { if (live && !liveFallback) toJingle(); });
+      audio.addEventListener('playing', () => clearTimeout(liveTimer));
+    }
+    liveFallback = false;
+    audio.src = LIVE_URL;          // fresh connection each time, so it joins the broadcast live
     setLive(true);
-    if (!STREAM_URL) return;
-    try {
-      if (!audio){ audio = new Audio(STREAM_URL); audio.addEventListener('ended', () => { setLive(false); playPod(Math.max(0, pods.findIndex(p => !p.hidden)), false); }); }
-      await audio.play();
-    } catch(e){ $('cue').textContent = 'Stream unavailable right now'; }
+    clearTimeout(liveTimer); liveTimer = setTimeout(() => { if (live && !liveFallback && (audio.paused || audio.readyState < 3)) toJingle(); }, 9000);
+    try { await audio.play(); }
+    catch(e){ if (e && e.name === 'NotAllowedError'){ setLive(false); return; } toJingle(); }
   });
 
   // ================= CMS: editable content, subscriptions, members, back end =================
@@ -2218,7 +2233,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   // ---------- play tracking: points for every play over a minute ----------
   const PT = { cur: null, idle: 0 };
   function nowPlaying(){
-    if (live && audio && !audio.paused) return { kind: 'radio', item: 'live', title: '2Raw Live' };
+    if (live && audio && !audio.paused) return { kind: 'radio', item: 'live', title: liveFallback ? '2Raw jingle' : LIVE_NAME };
     if (!podAudio.paused && podCur >= 0 && pods[podCur]) return { kind: 'podcast', item: pods[podCur].key || 'p' + podCur, title: pods[podCur].t };
     if (!vo.paused && voFor >= 0 && news[voFor]) return { kind: 'news', item: news[voFor].key || 'n' + voFor, title: news[voFor].t };
     return null;
