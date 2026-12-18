@@ -266,6 +266,61 @@ html.podsopen .actab,html.podsopen .gbtn{opacity:0;pointer-events:none}
   html.dk.podsopen .stage .dkhome{visibility:hidden}
 }
 </style>
+<style>
+/* ===== phones: the menu is a slim side bar on the right (logo, sections, game) ===== */
+html:not(.dk){--mbar:76px}
+html:not(.dk) .gbtn{display:none}
+html:not(.dk) .dock{left:auto;right:max(8px,env(safe-area-inset-right));top:50%;bottom:auto;transform:translateY(-50%);width:64px;max-height:calc(100svh - 24px);
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:30px;z-index:24;overflow-y:auto;scrollbar-width:none}
+html:not(.dk) .dock::-webkit-scrollbar{display:none}
+html:not(.dk) .dock::after{left:auto;right:-1px;top:14%;bottom:14%;width:2px;height:auto;background:linear-gradient(180deg,transparent,rgba(255,59,59,.8),transparent)}
+html:not(.dk) .dslot{order:-1;margin:2px 0 8px;flex:none}
+html:not(.dk) .dlogo{width:54px;height:54px;margin-top:0}
+html:not(.dk) .dslot .halo{top:0;left:50%;width:54px;height:54px;margin-left:-27px}
+html:not(.dk) .tab{flex:none;width:58px;min-height:50px;gap:2px;padding:3px 0;font-size:10px;letter-spacing:0;font-weight:700}
+html:not(.dk) .tab .ic{width:38px;height:38px}
+html:not(.dk) .tab .ic svg{width:21px;height:21px}
+html:not(.dk) .gtab{margin-top:6px;padding-top:9px;border-top:1px solid var(--line);border-radius:0}
+html:not(.dk).gaming .dock{z-index:46}
+html:not(.dk).gaming .gtab .ic{color:#ff6b6b;background:radial-gradient(circle,rgba(229,9,20,.25),rgba(229,9,20,.05) 70%)}
+html:not(.dk) .stage{padding-right:calc(var(--mbar) + 8px);padding-bottom:clamp(28px,5vh,48px)}
+html:not(.dk) .drawer{left:0;right:var(--mbar);width:auto;transform:translate(0,105%)}
+html:not(.dk).open #drawer,html:not(.dk).libopen #lib,html:not(.dk).newsopen #news{transform:translate(0,0)}
+html:not(.dk) .mini{left:12px;transform:translateY(-8px);width:auto;right:calc(var(--mbar) + 6px)}
+html:not(.dk) .mini.on{transform:none}
+html:not(.dk) .pgs{padding-right:calc(var(--mbar) + 10px);padding-bottom:24px}
+html:not(.dk) .pgcar{margin-right:calc(-1 * (var(--mbar) + 10px))}
+@media (max-height:640px){html:not(.dk) .tab{min-height:44px;font-size:0;gap:0}html:not(.dk) .tab .ic{width:36px;height:36px}html:not(.dk) .dlogo{width:48px;height:48px}html:not(.dk) .dslot .halo{width:48px;height:48px;margin-left:-24px}}
+
+@media (max-width:1023px){
+/* ===== phones: the menu is a slim side bar on the right (logo, sections, game) ===== */
+html.dk{--mbar:76px}
+html.dk .gbtn{display:none}
+html.dk .dock{left:auto;right:max(8px,env(safe-area-inset-right));top:50%;bottom:auto;transform:translateY(-50%);width:64px;max-height:calc(100svh - 24px);
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:30px;z-index:24;overflow-y:auto;scrollbar-width:none}
+html.dk .dock::-webkit-scrollbar{display:none}
+html.dk .dock::after{left:auto;right:-1px;top:14%;bottom:14%;width:2px;height:auto;background:linear-gradient(180deg,transparent,rgba(255,59,59,.8),transparent)}
+html.dk .dslot{order:-1;margin:2px 0 8px;flex:none}
+html.dk .dlogo{width:54px;height:54px;margin-top:0}
+html.dk .dslot .halo{top:0;left:50%;width:54px;height:54px;margin-left:-27px}
+html.dk .tab{flex:none;width:58px;min-height:50px;gap:2px;padding:3px 0;font-size:10px;letter-spacing:0;font-weight:700}
+html.dk .tab .ic{width:38px;height:38px}
+html.dk .tab .ic svg{width:21px;height:21px}
+html.dk .gtab{margin-top:6px;padding-top:9px;border-top:1px solid var(--line);border-radius:0}
+html.dk.gaming .dock{z-index:46}
+html.dk.gaming .gtab .ic{color:#ff6b6b;background:radial-gradient(circle,rgba(229,9,20,.25),rgba(229,9,20,.05) 70%)}
+html.dk .stage{padding-right:calc(var(--mbar) + 8px);padding-bottom:clamp(28px,5vh,48px)}
+html.dk .drawer{left:0;right:var(--mbar);width:auto;transform:translate(0,105%)}
+html.dk.open #drawer,html.dk.libopen #lib,html.dk.newsopen #news{transform:translate(0,0)}
+html.dk .mini{left:12px;transform:translateY(-8px);width:auto;right:calc(var(--mbar) + 6px)}
+html.dk .mini.on{transform:none}
+html.dk .pgs{padding-right:calc(var(--mbar) + 10px);padding-bottom:24px}
+html.dk .pgcar{margin-right:calc(-1 * (var(--mbar) + 10px))}
+@media (max-height:640px){html.dk .tab{min-height:44px;font-size:0;gap:0}html.dk .tab .ic{width:36px;height:36px}html.dk .dlogo{width:48px;height:48px}html.dk .dslot .halo{width:48px;height:48px;margin-left:-24px}}
+}
+/* desktop: the game lives in the side bar too */
+@media (min-width:1024px){html.dk .gbtn{display:none}html.dk .gtab{margin-top:2px}}
+</style>
 </head>
 <body>
 
@@ -473,6 +528,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   <div class="dslot"><span class="halo" aria-hidden="true"></span><button class="dlogo" id="dockLogo" aria-pressed="false" aria-label="Play 2Raw live radio"><img src="img/logo.jpg" alt="2Raw"><span class="dplay"><svg id="dIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button><button class="dklive dkonly" id="dkLive" type="button"><b id="dkLiveT">Listen live</b><small id="dkLiveS">Tap to tune in</small></button></div>
   <button class="tab" data-v="library"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 4v16M9.5 4v16M14 5l4.5 15"/></svg></span>Library</button>
   <button class="tab" data-v="you"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="badge" id="youBadge" hidden></span></span>You</button>
+  <button class="tab gtab" id="dockGame" type="button" aria-label="Play Note Invaders"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 9h12a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L15 14H9l-1.6 1.8A3 3 0 0 1 2 14v-1a4 4 0 0 1 4-4z"/><path d="M7 11.5v3M5.5 13h3"/><path d="M16 12h.01M18 14h.01"/></svg></span>Game</button>
   <div class="dkfoot dkonly">
     <button class="dkacct" id="dkAcct" type="button"><span class="dkav" id="dkAv">👤</span><span><b id="dkAccT">Log in</b><small id="dkAccS">Create an account or sign in</small></span></button>
     <div class="vtog" role="group" aria-label="Layout"><button type="button" data-view="desktop" aria-pressed="true" aria-label="Desktop view" title="Desktop view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" data-view="mobile" aria-pressed="false" aria-label="Mobile view" title="Mobile view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button></div>
@@ -1155,7 +1211,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   document.addEventListener('keydown', e => { if (!intro.classList.contains('gone') && e.key === 'Enter' && e.target === document.body) enterSite(); });
   setTimeout(() => $('enterBtn').focus({preventScroll:true}), 400);
   const stage = document.querySelector('.stage');
-  const tabs = [...document.querySelectorAll('.tab')];
+  const tabs = [...document.querySelectorAll('.tab[data-v]')];
   let audio = null, live = false;
 
   // ---------- You drawer ----------
@@ -1484,6 +1540,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
   function gOpen(){ $('game').classList.add('on'); root.classList.add('gaming'); gResize(); if (!ship) gReset(); cancelAnimationFrame(G.raf); lastT = performance.now(); G.raf = requestAnimationFrame(loop); $('gStart').focus(); }
   function gCloseFn(){ if (G.running){ logGame(); if (score > 0) AN.track('game_end', G.bossBeat ? 'boss' : null, null, score); } $('game').classList.remove('on'); root.classList.remove('gaming'); G.running = false; cancelAnimationFrame(G.raf); $('gPanel').hidden = false; $('gameBtn').focus(); }
   $('gameBtn').addEventListener('click', () => $('game').classList.contains('on') ? gCloseFn() : gOpen());
+  $('dockGame').addEventListener('click', () => $('gameBtn').click());
   $('gClose').addEventListener('click', gCloseFn);
   $('gStart').addEventListener('click', gStart);
   const aimX = x => { if (ship && G.running && $('game').classList.contains('on')) ship.tx = x; };
