@@ -139,6 +139,27 @@ window.BASE_CONTENT = {
       { id: '7701050258209492245', user: 'warmate.david', title: 'Africans need to shift their mindset', dur: 220 },
       { id: '7713703752867335445', user: 'her.risingera', title: 'Ladies, stop worrying about “when”', dur: 25 },
       { id: '7601331000349658390', user: 'daily.inspire67', title: 'Life truths most people learn too late', dur: 148 }
+    ] },
+    { id: 'travel', name: 'Travel', sub: 'African destinations worth the trip', grad: '#3fd0ff,#0a7bd6', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9s1.3-6.3 3.8-9z"/>', videos: [
+      { id: '7618671874066730271', user: 'nikkionherway', title: 'Your perfect South Africa itinerary', dur: 177 },
+      { id: '7702130959638056214', user: 'travelscope756', title: 'Discover Kenya: wildlife, savannah and coast', dur: 117 },
+      { id: '7716176115118705933', user: 'worldtravel017', title: 'Rabat, Morocco: history meets the Atlantic', dur: 68 },
+      { id: '7720006264880729357', user: 'authentic_traveling', title: 'Eastern Nigeria, one of Africa’s most underrated trips', dur: 389 },
+      { id: '7716995480625876255', user: 'thekemoymartin', title: 'Would you visit Zanzibar?', dur: 60 }
+    ] },
+    { id: 'food', name: 'Food', sub: 'African recipes to cook at home', grad: '#ffb347,#e2541b', icon: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1 1-1.5 1-2.5M12 7c0-1 1-1.5 1-2.5M16 7c0-1 1-1.5 1-2.5"/>', videos: [
+      { id: '7669887008247991573', user: 'chefabbys', title: 'Placali with okra sauce from Côte d’Ivoire', dur: 86 },
+      { id: '7672428485440228639', user: '_cookedbyjess', title: 'Fufu and egusi soup', dur: 68 },
+      { id: '7708486910775135501', user: 'kikifoodieskitchen', title: 'Gizdodo jollof rice recipe', dur: 154 },
+      { id: '7706811125823835406', user: 'lifestylewithwinnie', title: 'Potato fufu from scratch', dur: 76 },
+      { id: '7719501258045902088', user: 'chef.oleley', title: 'Easy Ghanaian jollof rice', dur: 65 }
+    ] },
+    { id: 'fashion', name: 'Fashion', sub: 'African designers, prints and style', grad: '#ff7ad9,#a020a8', icon: '<path d="M9 3l3 2 3-2 5 4-3 3-2-1v12H9V9l-2 1-3-3z"/>', videos: [
+      { id: '7629190093886033170', user: 'gsnwilliams', title: 'A young Ethiopian designer to watch', dur: 68 },
+      { id: '7677506587925171477', user: 'itsnthabim', title: 'Women’s Month looks from South Africa', dur: 18 },
+      { id: '7453134062547553582', user: 'sirbabajagne', title: '“My love for fashion started in Gambia”', dur: 83 },
+      { id: '7719846018493254934', user: 'brutafrique', title: 'The Nigerian spider-web gown everyone talked about', dur: 167 },
+      { id: '7612370001764420884', user: 'kartier.black', title: 'Nigerian designers at the Met Gala', dur: 84 }
     ] }
   ],
   popular: [8, 0, 10, 2, 9, 3],

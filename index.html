@@ -208,6 +208,9 @@ html.podsopen .stage>*:not(.dkhome){opacity:0;pointer-events:none}
 html.podsopen .stage .s1,html.podsopen .stage .slides,html.podsopen .stage .hero{opacity:1}
 .pgv{flex:1;display:flex;flex-direction:column;min-height:0}
 .pgv[hidden]{display:none}
+#pgHome{overflow-y:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}#pgHome::-webkit-scrollbar{display:none}
+.pgrid{gap:18px 14px}
+@media (max-height:760px){.pgh{margin:0 0 12px}.pgh h2{font-size:26px}.pgi{width:clamp(54px,16vw,64px)}.pgrid{gap:12px 12px}}
 .pgh{text-align:center;margin:6px 0 22px}
 .pgh h2{margin:0;font-size:30px;letter-spacing:-.01em;text-shadow:0 2px 16px rgba(0,0,0,.6)}
 .pgh p{margin:4px 0 0;font-size:13.5px;color:#eadadc;text-shadow:0 1px 8px rgba(0,0,0,.7)}
@@ -2900,7 +2903,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
 
 
   // ================= Podcasts by genre (springboard + carousel) =================
-  const GENRES = (window.BASE_CONTENT.genres || []).slice(0, 12);
+  const GENRES = window.BASE_CONTENT.genres || [];
   const PG = { g: null, i: 0 };
   const durT = s => s ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : '';
   function renderGrid(){
