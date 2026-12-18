@@ -54,6 +54,93 @@ window.BASE_CONTENT = {
     { id: '7421545943486483742', user: 'trevornoah', title: 'What Now? with Trevor Noah: a new episode is up', dur: 59 },
     { id: '7310899234398670085', user: 'carljoshuancube', title: 'Fearless at 16: Moments with Nyengeterai', dur: 34 }
   ],
+  // Podcast genres (TikTok clips of African podcasts). Covers: img/vid/<id>.jpg
+  genres: [
+    { id: 'pop', name: 'Pop Culture', sub: 'Celebrity talk and hot takes from Mzansi', grad: '#ff5fa2,#8a2be2', icon: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', videos: [
+      { id: '7667172755866946836', user: 'openchatspodcast', title: 'Mtho, Charlene and the “view once” drama', dur: 126 },
+      { id: '7699458686858644757', user: 'glamouremzansi', title: 'Kagiso Lerutla, Cyan Boujee and influencer life', dur: 55 },
+      { id: '7654666258310270226', user: 'sapodcasthub', title: 'The celebrity moments South Africa won’t forget', dur: 80 },
+      { id: '7372505272259972358', user: 'openchatspodcast', title: 'Do SA influencers date for clout?', dur: 272 },
+      { id: '7685314073537285396', user: 'storytimepod', title: 'Joshua & Estean on South African accents', dur: 92 }
+    ] },
+    { id: 'comedy', name: 'Comedy', sub: 'Laugh-out-loud Naija and diaspora podcasts', grad: '#ffd23f,#ff7a00', icon: '<circle cx="12" cy="12" r="9"/><path d="M8 14a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/>', videos: [
+      { id: '7714104153777212711', user: 'timelytales_', title: '“I collected 30 million for the Abuja rally!”', dur: 44 },
+      { id: '7704424631356165409', user: 'hotnaijaclips', title: 'Money can’t open every door', dur: 36 },
+      { id: '7408499074464255237', user: 'smartcardceo', title: 'Who is Nigeria’s best comedian?', dur: 302 },
+      { id: '7642394609951247618', user: 'shxtsngigs.fanpagee', title: 'Shxtsngigs: Nigerian poetry', dur: 61 },
+      { id: '7701025003235888405', user: 'glitchafrica.studios', title: 'Glitch Africa: new episode out now', dur: 100 }
+    ] },
+    { id: 'love', name: 'Love & Life', sub: 'Dating, marriage and real relationship talk', grad: '#ff3b5c,#c2185b', icon: '<path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9z"/>', videos: [
+      { id: '7705540989863070989', user: 'its.giving.podcast', title: 'You can’t want a husband only when it’s convenient', dur: 96 },
+      { id: '7642777592382131476', user: 'the_olushola', title: 'A real conversation about love', dur: 76 },
+      { id: '7661000363423583521', user: 'diary_ofanafricanwoman', title: 'Marriage advice: stop carrying burdens that aren’t yours', dur: 145 },
+      { id: '7717319008013339937', user: 'hotnaijaclips', title: '“Your presence is enough”, but who pays for transport?', dur: 37 },
+      { id: '7653951675660619040', user: 'diary_ofanafricanwoman', title: 'Are the men okay? Advice for women', dur: 225 }
+    ] },
+    { id: 'money', name: 'Money & Business', sub: 'Wealth, hustle and building African business', grad: '#2ee59d,#0b8a5a', icon: '<path d="M4 18l5-5 4 4 7-8"/><path d="M15 9h5v5"/>', videos: [
+      { id: '7637170773119012116', user: 'masingafoya', title: 'Africa is not just a market of consumers', dur: 59 },
+      { id: '7549530333931113758', user: 'talkshow_256', title: 'Talk Show 256: the full conversation', dur: 158 },
+      { id: '7696184949786955016', user: 'kanessa.in.africa', title: 'The industries that will make African millionaires', dur: 101 },
+      { id: '7703800449291308306', user: 'africa.unfiltered0', title: 'Dangote on the money mistake young people make', dur: 52 },
+      { id: '7694289220113812756', user: 'entrepreneurschatpodcast', title: 'Chioma Nkhubedu on building an e-commerce business', dur: 115 }
+    ] },
+    { id: 'sport', name: 'Sport', sub: 'Football talk from Mzansi to Naija', grad: '#36c9ff,#1554d1', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4z"/><path d="M12 3v4.5M20.6 9.5l-4.8.8M3.4 9.5l4.8.8M7.5 19.5l2.2-4.8M16.5 19.5l-2.2-4.8"/>', videos: [
+      { id: '7699569133586828552', user: 'kickoffonline', title: 'Mzansi’s number one is far from finished', dur: 32 },
+      { id: '7701397111170026765', user: 'theplayzonee', title: '“We are failing because we are not good enough”', dur: 95 },
+      { id: '7703904799913200904', user: 'soccer_laduma', title: 'Junior Khanye opens up', dur: 78 },
+      { id: '7618353413482433814', user: 'filthy_fellas', title: 'We love African football', dur: 12 },
+      { id: '7716646277714382088', user: 'craftyentertainmentblog', title: 'Taribo West breaks the table', dur: 33 }
+    ] },
+    { id: 'music', name: 'Music', sub: 'Amapiano, Afrobeats and the stories behind them', grad: '#b25cff,#4b2bd6', icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', videos: [
+      { id: '7686741634381270293', user: 'unclipped.ww_', title: 'Amapiano money is long', dur: 60 },
+      { id: '7697395312905800968', user: 'africanclipper777', title: '“I hated Fairytale by Liquideep at first”', dur: 30 },
+      { id: '7697298881499073794', user: 'inmyopinionpod', title: 'Did Amapiano ruin the party scene?', dur: 89 },
+      { id: '7400133389497617669', user: 'sapodcasthub', title: 'Big Slim on Podcast and Chill with MacG', dur: 98 },
+      { id: '7694633241197759775', user: 'elvinokwizera', title: 'Jason Derulo on Diamond Platnumz', dur: 178 }
+    ] },
+    { id: 'politics', name: 'Politics & Society', sub: 'The big debates shaping the continent', grad: '#6b7a99,#253252', icon: '<path d="M3 21h18M5 21V11M9.5 21V11M14.5 21V11M19 21V11M2 9l10-6 10 6z"/>', videos: [
+      { id: '7684677237597064461', user: 'heart.talks4', title: 'The truth about African immigrant achievement', dur: 97 },
+      { id: '7696212830160178446', user: 'heart.talks4', title: 'Why African industrial growth lags behind', dur: 68 },
+      { id: '7680966373656268050', user: 'djtripleexe', title: 'Speak Up Podcast: a controversial conversation', dur: 61 },
+      { id: '7715943015528860949', user: 'trevornoah_clips', title: 'Trevor Noah: Africa’s real problem', dur: 109 },
+      { id: '7719111362148027651', user: 'journey_to_hopee', title: 'South Africa, the ANC and Iran explained', dur: 400 }
+    ] },
+    { id: 'faith', name: 'Faith', sub: 'Sermons, testimonies and faith conversations', grad: '#ffd36e,#d98c00', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', videos: [
+      { id: '7693195635226414349', user: 'philipanthonymitchell', title: 'He chose you before: Blessed in Christ', dur: 73 },
+      { id: '7685445048976051476', user: 'theshininglightshow', title: 'God loves you with an everlasting love', dur: 111 },
+      { id: '7464031080098614533', user: 'ultrapodkast', title: 'Why I chose Christianity over African spirituality', dur: 333 },
+      { id: '7719704174002392327', user: 'pastor_sifiso_nkabinde', title: 'ThinkFaith Podcast: give thanks always', dur: 69 },
+      { id: '7624897785510350081', user: 'african_renaissance_pod', title: 'African Renaissance Podcast: coming up', dur: 158 }
+    ] },
+    { id: 'health', name: 'Health & Mind', sub: 'Mental health and wellbeing, honestly', grad: '#45e0d0,#0f8f9c', icon: '<path d="M12 21C7 17 3 13.5 3 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.5c0 4-4 7.5-9 11.5z"/><path d="M7 12h3l1.5-3 2 6 1.5-3h2"/>', videos: [
+      { id: '7666778643070209301', user: 'notsorryza', title: 'Mental health and what affects it', dur: 124 },
+      { id: '7582669199009418552', user: 'chriskat_theminister', title: 'Mental health isn’t attention seeking', dur: 52 },
+      { id: '7631163849126710548', user: 'abekahpodcast', title: 'Men are silently suffering in marriage', dur: 178 },
+      { id: '7432657091518598405', user: 'jabuzwanetalks', title: 'South Africa’s mental health struggle', dur: 28 },
+      { id: '7710438840405675294', user: 'zanuprojectrethink', title: 'Breaking the victim mentality', dur: 59 }
+    ] },
+    { id: 'tech', name: 'Tech & Startups', sub: 'Founders, funding and African innovation', grad: '#5b8cff,#3a1fd1', icon: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>', videos: [
+      { id: '7651467031677504782', user: 'one54africa', title: '“All our engineers are out of Africa”', dur: 206 },
+      { id: '7469693035052305669', user: 'mytechstoryafrica', title: 'Why 90% of startups fail', dur: 26 },
+      { id: '7568187608711335199', user: 'afropolitanpodcast', title: 'Austin Okere: from $35,000 to $90 million', dur: 62 },
+      { id: '7687853489749232916', user: 'hackhouse.africa', title: 'Hack House: inside African startups', dur: 45 },
+      { id: '7498213921342508293', user: 'mashstartuppodcast', title: 'Advice for African founders: localise your app', dur: 38 }
+    ] },
+    { id: 'stories', name: 'Stories & True Crime', sub: 'African storytelling and true crime', grad: '#ff6a3d,#8b0d0d', icon: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/>', videos: [
+      { id: '7664277160177323286', user: 'truecrimedaniel_ii', title: 'A notorious Nigerian crime story', dur: 368 },
+      { id: '7155602359148678405', user: 'true_crime_afrika', title: 'True Crime Africa', dur: 127 },
+      { id: '7719822160780463399', user: 'rebekahshub1', title: 'Surviving the Streets, episode 2', dur: 257 },
+      { id: '7702174835014749462', user: 'emma.stories67', title: 'The village that never sleeps on Eke night', dur: 300 },
+      { id: '7680808037917003028', user: 'commenlly', title: 'A story from the Justify Podcast', dur: 133 }
+    ] },
+    { id: 'grow', name: 'Motivation', sub: 'Mindset, purpose and self-growth', grad: '#ff9a3c,#e5143a', icon: '<path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/>', videos: [
+      { id: '7706606755676998918', user: 'mr.owusutrendz', title: 'The biggest lesson I learned the hard way', dur: 140 },
+      { id: '7710603443634834709', user: 'cultivatewoman', title: 'Mmatema on trusting God with your future', dur: 87 },
+      { id: '7701050258209492245', user: 'warmate.david', title: 'Africans need to shift their mindset', dur: 220 },
+      { id: '7713703752867335445', user: 'her.risingera', title: 'Ladies, stop worrying about “when”', dur: 25 },
+      { id: '7601331000349658390', user: 'daily.inspire67', title: 'Life truths most people learn too late', dur: 148 }
+    ] }
+  ],
   popular: [8, 0, 10, 2, 9, 3],
   fresh: [6, 5, 4, 1, 7, 2],
   sections: ['News', 'Business', 'Agriculture', 'Mining', 'Arts', 'Hospitality', 'Sports', '2Raw Features']

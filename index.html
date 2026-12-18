@@ -198,6 +198,74 @@ html.dk .acd{left:calc(var(--railx) + 26px);top:16px;bottom:16px;border-radius:2
 html.dk.acopen .acd,html.dk .acopen .acd,.acopen html.dk .acd{transform:none;opacity:1;visibility:visible;transition:transform .35s,opacity .3s}
 }
 </style>
+
+<style>
+/* ===== Podcasts: genre app icons on the wallpaper, then a carousel of clips ===== */
+.pgs{position:fixed;inset:0;z-index:13;padding:max(26px,env(safe-area-inset-top)) 18px 128px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:scale(1.04);
+  transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s;background:linear-gradient(180deg,rgba(6,3,4,.45),rgba(6,3,4,.2) 40%,rgba(6,3,4,.55));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+html.podsopen .pgs{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+html.podsopen .stage>*:not(.dkhome){opacity:0;pointer-events:none}
+html.podsopen .stage .s1,html.podsopen .stage .slides,html.podsopen .stage .hero{opacity:1}
+.pgv{flex:1;display:flex;flex-direction:column;min-height:0}
+.pgv[hidden]{display:none}
+.pgh{text-align:center;margin:6px 0 22px}
+.pgh h2{margin:0;font-size:30px;letter-spacing:-.01em;text-shadow:0 2px 16px rgba(0,0,0,.6)}
+.pgh p{margin:4px 0 0;font-size:13.5px;color:#eadadc;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px;width:min(100%,360px);margin:0 auto;align-content:start}
+.pga{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;color:#fff;cursor:pointer;font:inherit;min-width:0;
+  animation:pgpop .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i) * 35ms)}
+@keyframes pgpop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.pgi{position:relative;width:clamp(62px,19vw,76px);aspect-ratio:1;border-radius:23%;display:grid;place-items:center;background:linear-gradient(145deg,var(--c1),var(--c2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 14px rgba(0,0,0,.18),0 8px 18px rgba(0,0,0,.45);transition:transform .2s}
+.pgi::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 48%);pointer-events:none}
+.pgi svg{width:48%;height:48%;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.pgi .bdg{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ff3b30;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.4);border:2px solid rgba(0,0,0,.15)}
+.pga:hover .pgi{transform:scale(1.06)}
+.pga:active .pgi{transform:scale(.92)}
+.pga:focus-visible{outline:none}.pga:focus-visible .pgi{outline:3px solid #fff;outline-offset:3px}
+.pga span.l{font-size:12.5px;font-weight:600;line-height:1.2;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.85);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgi.sm{width:44px;flex:none;border-radius:12px;animation:none}
+.pgh2{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.pgback{display:flex;align-items:center;gap:2px;min-height:44px;padding:0 12px 0 6px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;backdrop-filter:blur(10px);flex:none}
+.pgback svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pgtt{min-width:0}.pgtt h2{margin:0;font-size:20px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgtt p{margin:2px 0 0;font-size:12.5px;color:#e6d6d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgcar{flex:1;min-height:0;display:flex;align-items:center;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -18px;padding:6px calc(50% - min(39vw,170px));overscroll-behavior-x:contain}
+.pgcar::-webkit-scrollbar{display:none}
+.pgc{position:relative;flex:none;height:min(100%,calc(min(78vw,340px) * 16 / 9));aspect-ratio:9/16;max-width:78vw;border-radius:24px;overflow:hidden;scroll-snap-align:center;cursor:pointer;border:1px solid rgba(255,255,255,.16);padding:0;color:#fff;text-align:left;font:inherit;
+  background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 20px 50px rgba(0,0,0,.55);transform:scale(.9);opacity:.6;transition:transform .35s,opacity .35s}
+.pgc.cur{transform:none;opacity:1}
+.pgc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pgc::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.25) 42%,transparent 62%,rgba(0,0,0,.35) 100%)}
+.pgc .fb{position:absolute;inset:0;display:grid;place-items:center}.pgc .fb svg{width:34%;fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.5}
+.pgc .tk{position:absolute;z-index:1;top:12px;left:12px;font-size:11px;font-weight:800;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 9px}
+.pgc .du{position:absolute;z-index:1;top:12px;right:12px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 8px}
+.pgc .pp{position:absolute;z-index:1;left:50%;top:46%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:rgba(229,9,20,.92);box-shadow:0 0 30px rgba(229,9,20,.6)}
+.pgc .pp svg{width:26px;height:26px;fill:#fff;margin-left:4px}
+.pgc .tx{position:absolute;z-index:1;left:16px;right:16px;bottom:16px;display:grid;gap:4px}
+.pgc .tx b{font-size:17px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pgc .tx span{font-size:13px;color:#e3d3d5}
+.pgc:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pgdots{display:flex;justify-content:center;gap:6px;padding-top:10px}
+.pgdots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.35);transition:width .3s,background .3s}
+.pgdots i.on{width:22px;background:#fff}
+@media (max-height:700px){.pgh{margin-bottom:12px}.pgrid{gap:14px 12px}.pgi{width:clamp(54px,16vw,64px)}}
+@media (prefers-reduced-motion:reduce){.pga{animation:none}.pgs,.pgc{transition:none}}
+html.podsopen .actab,html.podsopen .gbtn{opacity:0;pointer-events:none}
+@media (min-width:1024px){html.dk.podsopen .gbtn{opacity:1;pointer-events:auto}html.dk .pgi.sm{width:52px;border-radius:14px}}
+@media (min-width:1024px){
+  html.dk .pgs{left:var(--sb);padding:30px 34px 40px 20px;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:22}
+  html.dk .pgs::before{content:"";position:absolute;inset:14px 0 14px 0;border-radius:30px;background:linear-gradient(180deg,rgba(8,3,4,.55),rgba(8,3,4,.75)),url(img/hero-3.jpg) center 30%/cover;z-index:-1;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  html.dk .pgv{padding:20px 0}
+  html.dk .pgh{margin:10px 0 34px}html.dk .pgh h2{font-size:40px}html.dk .pgh p{font-size:15px}
+  html.dk .pgrid{width:min(560px,100%);gap:34px 28px}
+  html.dk .pgi{width:108px}
+  html.dk .pga span.l{font-size:14.5px}
+  html.dk .pgh2{padding:0 20px}
+  html.dk .pgcar{margin:0;padding:6px calc(50% - 160px);gap:22px}
+  html.dk .pgc{height:min(100%,600px);max-width:none}
+  html.dk.podsopen .stage .dkhome{visibility:hidden}
+}
+</style>
 </head>
 <body>
 
@@ -341,7 +409,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
 
 <style>
 .dock{position:fixed;z-index:14;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100% - 24px));
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:12px 10px;border-radius:30px;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:12px 8px;border-radius:30px;
   background:linear-gradient(180deg,rgba(40,24,27,.75),rgba(16,10,12,.82));backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
   border:1px solid var(--line);box-shadow:0 -1px 0 rgba(255,255,255,.06) inset,0 20px 50px rgba(0,0,0,.6),0 0 40px rgba(229,9,20,.12)}
 .dock::after{content:"";position:absolute;left:12%;right:12%;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,59,59,.8),transparent);filter:blur(1px)}
@@ -385,10 +453,23 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
 @media(max-width:520px){.dslot .halo{top:-28px;width:72px;height:72px;margin-left:-36px}}
 @media(prefers-reduced-motion:reduce){.halo{animation:none;box-shadow:0 0 0 3px rgba(255,59,59,.6),0 0 30px rgba(229,9,20,.7)}.playing .halo::before{animation:none}}
 </style>
+<section class="pgs" id="pods" aria-label="Podcasts by genre" aria-hidden="true" inert>
+  <div class="pgv" id="pgHome">
+    <header class="pgh"><h2>Podcasts</h2><p>African podcasts on TikTok, by genre</p></header>
+    <div class="pgrid" id="pgGrid" role="list"></div>
+  </div>
+  <div class="pgv" id="pgCarV" hidden>
+    <header class="pgh2"><button class="pgback" id="pgBack" type="button" aria-label="Back to genres"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Genres</span></button>
+      <span class="pgi sm" id="pgIco" aria-hidden="true"></span><div class="pgtt"><h2 id="pgName"></h2><p id="pgSub"></p></div></header>
+    <div class="pgcar" id="pgCar" aria-roledescription="carousel"></div>
+    <div class="pgdots" id="pgDots" aria-hidden="true"></div>
+  </div>
+</section>
 <nav class="dock" aria-label="Main">
   <div class="dkbrand dkonly"><img src="img/logo.jpg" alt=""><div><b>2Raw</b><span>Online Radio · Live 24/7</span></div></div>
   <button class="tab" data-v="home" aria-current="page"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
   <button class="tab" data-v="news"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v10a2 2 0 0 1-4 0"/><path d="M7 9h7M7 13h7M7 17h4"/></svg></span>News</button>
+  <button class="tab" data-v="pods"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span>Podcasts</button>
   <div class="dslot"><span class="halo" aria-hidden="true"></span><button class="dlogo" id="dockLogo" aria-pressed="false" aria-label="Play 2Raw live radio"><img src="img/logo.jpg" alt="2Raw"><span class="dplay"><svg id="dIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button><button class="dklive dkonly" id="dkLive" type="button"><b id="dkLiveT">Listen live</b><small id="dkLiveS">Tap to tune in</small></button></div>
   <button class="tab" data-v="library"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 4v16M9.5 4v16M14 5l4.5 15"/></svg></span>Library</button>
   <button class="tab" data-v="you"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="badge" id="youBadge" hidden></span></span>You</button>
@@ -1039,6 +1120,7 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     {id:'news',   t:'News',    s:'Headlines from the 2Raw newsroom.'},
     {id:'radio',  t:'Radio',   s:'Live 24/7 from the 2Raw studio.'},
     {id:'library',t:'Library', s:'Your saved episodes and playlists.'},
+    {id:'pods',   t:'Podcasts',s:'African podcasts by genre.'},
     {id:'you',    t:'You',     s:'Your listening, your way.'}
   ];
   const $ = id => document.getElementById(id);
@@ -1182,6 +1264,9 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     G.lastView = id;
     const i = Math.max(0, views.findIndex(v => v.id === id));
     const v = views[i];
+    if (v.id !== 'pods') hidePods();
+    if (v.id === 'pods'){ hideDrawer(); hideLib(); hideNews(); openPods();
+      tabs.forEach(b => b.dataset.v === v.id ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current')); return; }
     if (v.id === 'you' || v.id === 'library' || v.id === 'news'){
       hideDrawer(); hideLib(); hideNews();
       if (v.id === 'you') openDrawer(); else if (v.id === 'library') openLib(); else openNews();
@@ -2615,26 +2700,27 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     }));
     if (changed){ store.set('vmeta', vMeta); renderVideos(); }
   }
-  function openVideo(i){
-    const v = videos[i]; if (!v) return; vCur = i;
+  let vList = null;
+  function openVideo(i, list = null){
+    const L = list || videos; const v = L[i]; if (!v) return; vCur = i; vList = list;
     if (live) $('logoBtn').click(); try { podAudio.pause(); vo.pause(); } catch(e){}
     const m = vMeta[v.id] || {};
     $('vT').textContent = v.title || m.t || 'Video podcast'; $('vU').textContent = '@' + v.user;
     $('vOpen').href = vUrl(v);
     $('vFrame').innerHTML = window.claude ? `<div class="vmsg">Videos play on the 2Raw website.<br>In this preview, use ↗ to open it on TikTok.</div>`
       : `<iframe src="https://www.tiktok.com/player/v1/${v.id}?autoplay=1&controls=1&description=1&music_info=0&rel=0&closed_caption=1" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(($('vT').textContent) + ' by @' + v.user)}"></iframe>`;
-    $('vPrev').disabled = i === 0; $('vNext').disabled = i === videos.length - 1;
+    $('vPrev').disabled = i === 0; $('vNext').disabled = i === L.length - 1;
     $('vpl').classList.add('on'); $('vpl').setAttribute('aria-hidden', 'false');
     AN.track('video_play', 'video:' + v.id, ($('vT').textContent + ' · @' + v.user).slice(0, 160));
     setTimeout(() => $('vX').focus(), 50);
   }
-  function closeVideo(){ $('vFrame').innerHTML = ''; $('vpl').classList.remove('on'); $('vpl').setAttribute('aria-hidden', 'true'); const c = document.querySelector(`[data-vid="${vCur}"]`); if (c) c.focus(); vCur = -1; }
+  function closeVideo(){ $('vFrame').innerHTML = ''; $('vpl').classList.remove('on'); $('vpl').setAttribute('aria-hidden', 'true'); const c = document.querySelector(vList ? `[data-gv="${vCur}"]` : `[data-vid="${vCur}"]`); if (c) c.focus(); vCur = -1; }
   $('vcar').addEventListener('click', e => { const b = e.target.closest('[data-vid]'); if (b) openVideo(+b.dataset.vid); });
   $('vX').addEventListener('click', closeVideo);
-  $('vPrev').addEventListener('click', () => openVideo(vCur - 1));
-  $('vNext').addEventListener('click', () => openVideo(vCur + 1));
+  $('vPrev').addEventListener('click', () => openVideo(vCur - 1, vList));
+  $('vNext').addEventListener('click', () => openVideo(vCur + 1, vList));
   document.addEventListener('keydown', e => { if (!$('vpl').classList.contains('on')) return;
-    if (e.key === 'Escape'){ closeVideo(); e.stopImmediatePropagation(); } else if (e.key === 'ArrowRight' && vCur < videos.length - 1) openVideo(vCur + 1); else if (e.key === 'ArrowLeft' && vCur > 0) openVideo(vCur - 1); }, true);
+    if (e.key === 'Escape'){ closeVideo(); e.stopImmediatePropagation(); } else if (e.key === 'ArrowRight' && vCur < (vList || videos).length - 1) openVideo(vCur + 1, vList); else if (e.key === 'ArrowLeft' && vCur > 0) openVideo(vCur - 1, vList); }, true);
   function applyVideos(list){
     if (!Array.isArray(list)) return;
     const base = Object.fromEntries((window.BASE_CONTENT.videos || []).map(v => [String(v.id), v]));
@@ -2722,6 +2808,52 @@ h1{margin:clamp(18px,3vh,30px) 0 0;font-weight:800;font-size:clamp(60px,min(16vw
     $('dkPin').addEventListener('click', () => { const on = !document.documentElement.classList.contains('navx'); document.documentElement.classList.toggle('navx', on); $('dkPin').setAttribute('aria-expanded', on); $('dkPin').setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); if (!on) document.activeElement.blur(); });
     if (!HOSTED) $('dkAcct').hidden = true;
   }
+
+
+  // ================= Podcasts by genre (springboard + carousel) =================
+  const GENRES = (window.BASE_CONTENT.genres || []).slice(0, 12);
+  const PG = { g: null, i: 0 };
+  const durT = s => s ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : '';
+  function renderGrid(){
+    $('pgGrid').innerHTML = GENRES.map((g, i) => { const [c1, c2] = g.grad.split(',');
+      return `<button class="pga" role="listitem" data-g="${i}" style="--i:${i}" aria-label="${esc(g.name)}, ${g.videos.length} clips"><span class="pgi" style="--c1:${c1};--c2:${c2}"><svg viewBox="0 0 24 24" aria-hidden="true">${g.icon}</svg><span class="bdg" aria-hidden="true">${g.videos.length}</span></span><span class="l">${esc(g.name)}</span></button>`; }).join('');
+  }
+  function openPods(){
+    root.classList.add('podsopen'); $('pods').setAttribute('aria-hidden', 'false'); $('pods').inert = false;
+    if (!$('pgGrid').children.length) renderGrid();
+    if (PG.g == null) setTimeout(() => $('pgGrid').querySelector('.pga')?.focus({ preventScroll: true }), 300);
+  }
+  function hidePods(){ root.classList.remove('podsopen'); $('pods').setAttribute('aria-hidden', 'true'); $('pods').inert = true; }
+  function openGenre(gi){
+    const g = GENRES[gi]; if (!g) return; PG.g = gi; PG.i = 0; const [c1, c2] = g.grad.split(',');
+    $('pgIco').style.cssText = `--c1:${c1};--c2:${c2}`; $('pgIco').innerHTML = `<svg viewBox="0 0 24 24">${g.icon}</svg>`;
+    $('pgName').textContent = g.name; $('pgSub').textContent = g.sub + ' · ' + g.videos.length + ' clips';
+    $('pgCar').innerHTML = g.videos.map((v, i) => `<button class="pgc${i ? '' : ' cur'}" data-gv="${i}" style="--c1:${c1};--c2:${c2}" aria-label="Play ${esc(v.title)} by @${esc(v.user)}">
+      <span class="fb" aria-hidden="true"><svg viewBox="0 0 24 24">${g.icon}</svg></span><img src="img/vid/${v.id}.jpg" alt="" loading="lazy" onerror="this.remove()">
+      <span class="tk">TikTok</span>${v.dur ? `<span class="du">${durT(v.dur)}</span>` : ''}<span class="pp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      <span class="tx"><b>${esc(v.title)}</b><span>@${esc(v.user)}${cnt('video:' + v.id, 'play')}</span></span></button>`).join('');
+    $('pgDots').innerHTML = g.videos.map((v, i) => `<i${i ? '' : ' class="on"'}></i>`).join('');
+    $('pgHome').hidden = true; $('pgCarV').hidden = false; $('pgCar').scrollLeft = 0;
+    AN.track('section', 'genre:' + g.id);
+    setTimeout(() => $('pgCar').querySelector('.pgc')?.focus({ preventScroll: true }), 60);
+  }
+  function closeGenre(){ const gi = PG.g; PG.g = null; $('pgCarV').hidden = true; $('pgHome').hidden = false; renderGrid(); setTimeout(() => $('pgGrid').querySelector(`[data-g="${gi}"]`)?.focus(), 30); }
+  $('pgGrid').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) openGenre(+b.dataset.g); });
+  $('pgBack').addEventListener('click', closeGenre);
+  $('pgCar').addEventListener('click', e => {
+    const b = e.target.closest('[data-gv]'); if (!b) return; const i = +b.dataset.gv;
+    if (i !== PG.i){ b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); return; }
+    openVideo(i, GENRES[PG.g].videos);
+  });
+  $('pgCar').addEventListener('scroll', () => { cancelAnimationFrame(PG.raf); PG.raf = requestAnimationFrame(() => {
+    const c = $('pgCar'), mid = c.scrollLeft + c.clientWidth / 2; let best = 0, bd = 1e9;
+    [...c.children].forEach((el, i) => { const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid); if (d < bd){ bd = d; best = i; } });
+    if (best !== PG.i){ PG.i = best; [...c.children].forEach((el, i) => el.classList.toggle('cur', i === best)); [...$('pgDots').children].forEach((d, i) => d.classList.toggle('on', i === best)); }
+  }); }, { passive: true });
+  $('pgCar').addEventListener('keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault();
+    const n = $('pgCar').children.length, i = Math.max(0, Math.min(n - 1, PG.i + (e.key === 'ArrowRight' ? 1 : -1))); const el = $('pgCar').children[i];
+    el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); el.focus({ preventScroll: true }); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('podsopen') && PG.g != null && !$('vpl').classList.contains('on')){ closeGenre(); } });
 
 }
 </script>
